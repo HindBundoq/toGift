@@ -41,7 +41,8 @@ class StoreController extends Controller
         abort_unless($store->isApproved(), 404);
 
         $store->loadAvg('approvedReviews as profile_rating', 'rating')
-            ->loadCount(['approvedReviews as profile_review_count', 'followers']);
+            ->loadCount(['approvedReviews as profile_review_count', 'followers'])
+            ->load('approvedSustainabilityClaims:id,store_id,badge');
 
         $viewer = $request->user();
         $isFollowing = $viewer?->isPersonal() && $viewer->is_active

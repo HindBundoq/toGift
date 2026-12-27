@@ -39,6 +39,16 @@ class Store extends Model
         return $this->belongsToMany(User::class, 'store_followers')->withTimestamps();
     }
 
+    public function sustainabilityClaims(): HasMany
+    {
+        return $this->hasMany(StoreSustainabilityClaim::class);
+    }
+
+    public function approvedSustainabilityClaims(): HasMany
+    {
+        return $this->sustainabilityClaims()->where('status', 'approved');
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

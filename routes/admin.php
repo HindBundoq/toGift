@@ -15,6 +15,7 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::patch('/stores/{store}/approve', [Admin\StoreController::class, 'approve'])->name('stores.approve');
     Route::patch('/stores/{store}/reject', [Admin\StoreController::class, 'reject'])->name('stores.reject');
     Route::patch('/stores/{store}/suspend', [Admin\StoreController::class, 'suspend'])->name('stores.suspend');
+    Route::patch('/stores/{store}/sustainability/{claim}', [Admin\SustainabilityController::class, 'update'])->name('stores.sustainability.update');
 
     Route::get('/products', [Admin\ProductController::class, 'index'])->name('products.index');
     Route::patch('/products/{product}/block', [Admin\ProductController::class, 'block'])->name('products.block');

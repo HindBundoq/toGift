@@ -16,7 +16,7 @@ class StoreController extends Controller
     public function edit(Request $request): View
     {
         return view('pages.vendor.store', [
-            'store' => $request->user()->store,
+            'store' => $request->user()->store->load('sustainabilityClaims'),
             'governorates' => config('wishly.governorates'),
         ]);
     }

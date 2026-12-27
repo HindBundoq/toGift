@@ -107,6 +107,24 @@
 .store-profile__follow:hover { background: var(--wl-cherry-dark); color: #fff; }
 .store-profile__follow.is-following { background: var(--wl-bg); color: var(--wl-cherry); }
 .store-profile__follow.is-following:hover { background: var(--wl-cherry-soft); color: var(--wl-cherry-dark); }
+.store-profile__sustainability {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    padding: .15rem clamp(1rem, 2.6vw, 2rem) 1rem;
+}
+.store-profile__eco-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .38rem .7rem;
+    border: 1px solid #d1e5d5;
+    border-radius: 999px;
+    background: #edf6ef;
+    color: #22603f;
+    font-size: .82rem;
+    font-weight: 600;
+}
 .store-profile__description {
     margin: 0;
     padding: .2rem clamp(1rem, 2.6vw, 2rem) 1.4rem;

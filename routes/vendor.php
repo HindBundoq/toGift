@@ -18,6 +18,8 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureStoreOwner::class, 'verifi
 
     Route::get('/store', [Vendor\StoreController::class, 'edit'])->name('store.edit');
     Route::put('/store', [Vendor\StoreController::class, 'update'])->name('store.update');
+    Route::post('/store/sustainability', [Vendor\SustainabilityController::class, 'store'])->middleware('throttle:15,1')->name('store.sustainability.store');
+    Route::delete('/store/sustainability/{claim}', [Vendor\SustainabilityController::class, 'destroy'])->name('store.sustainability.destroy');
 
     Route::get('/subscription', [Vendor\SubscriptionController::class, 'show'])->name('subscription');
     Route::post('/subscription/renew', [Vendor\SubscriptionController::class, 'renew'])->name('subscription.renew');

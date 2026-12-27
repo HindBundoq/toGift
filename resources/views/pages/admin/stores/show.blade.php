@@ -41,4 +41,29 @@
             </div>
         </div>
     </div>
+
+    <section class="surface p-3 p-md-4 mt-3">
+        <h2 class="h5">{{ __('Sustainability badges') }}</h2>
+        <p class="small text-secondary">{{ __('Approve only claims supported by the submitted information. Approval is a platform review, not an independent certification.') }}</p>
+        @forelse($store->sustainabilityClaims as $claim)
+            <div class="border rounded-3 p-3 mb-2">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <strong>{{ __(\App\Models\StoreSustainabilityClaim::BADGES[$claim->badge]['label']) }}</strong>
+                    <x-status-badge :status="$claim->status" />
+                </div>
+                <p class="small text-break mt-2 mb-2" dir="auto">{{ $claim->evidence }}</p>
+                @if($claim->status !== 'rejected')
+                    <form class="d-flex gap-2 flex-wrap" method="POST" action="{{ route('admin.stores.sustainability.update', [$store, $claim]) }}">
+                        @csrf @method('PATCH')
+                        @if($claim->status === 'pending' && $store->isApproved())
+                            <button class="btn btn-primary btn-sm" name="decision" value="approve" type="submit">{{ __('Approve badge') }}</button>
+                        @endif
+                        <button class="btn btn-outline-danger btn-sm" name="decision" value="reject" type="submit">{{ $claim->status === 'approved' ? __('Revoke badge') : __('Reject badge') }}</button>
+                    </form>
+                @endif
+            </div>
+        @empty
+            <p class="text-secondary mb-0">{{ __('No sustainability requests yet.') }}</p>
+        @endforelse
+    </section>
 </x-layouts.dashboard>

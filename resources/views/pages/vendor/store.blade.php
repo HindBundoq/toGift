@@ -68,5 +68,36 @@
             <button type="submit" class="btn btn-primary" id="store-save-button"><i class="bi bi-check2"></i> {{ $store->status === 'rejected' ? __('merchant.resubmit') : __('owner.save') }}</button>
         </div>
     </form>
+
+    <section class="owner-card mt-4" id="sustainability">
+        <h2><i class="bi bi-tree" aria-hidden="true"></i> {{ __('Sustainability badges') }}</h2>
+        <p class="text-secondary small">{{ __('Request badges that accurately describe your store. Supporting information is private and badges appear only after review.') }}</p>
+        @foreach($store->sustainabilityClaims as $claim)
+            <div class="border rounded-3 p-3 mb-2">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <strong>{{ __(\App\Models\StoreSustainabilityClaim::BADGES[$claim->badge]['label']) }}</strong>
+                    <x-status-badge :status="$claim->status" />
+                </div>
+                <p class="small text-break mt-2 mb-2" dir="auto">{{ $claim->evidence }}</p>
+                <form method="POST" action="{{ route('vendor.store.sustainability.destroy', $claim) }}">
+                    @csrf @method('DELETE')
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">{{ __('Withdraw request') }}</button>
+                </form>
+            </div>
+        @endforeach
+        @php($availableBadges = array_diff_key(\App\Models\StoreSustainabilityClaim::BADGES, array_flip($store->sustainabilityClaims->pluck('badge')->all())))
+        @if($store->isApproved() && $availableBadges)
+            <form method="POST" action="{{ route('vendor.store.sustainability.store') }}" class="mt-3">
+                @csrf
+                <x-field name="badge" type="select" :label="__('Sustainability badge')" required>
+                    @foreach($availableBadges as $key => $badge)
+                        <option value="{{ $key }}" @selected(old('badge') === $key)>{{ __($badge['label']) }}</option>
+                    @endforeach
+                </x-field>
+                <x-field name="evidence" type="textarea" :label="__('Supporting information')" :help="__('Describe the practice and provide a supporting reference or certificate link if available. Do not include confidential personal data.')" maxlength="2000" rows="4" required />
+                <button class="btn btn-primary" type="submit">{{ __('Submit for review') }}</button>
+            </form>
+        @endif
+    </section>
     <script src="{{ asset('js/owner-store.js') }}" defer></script>
 </x-layouts.owner>

@@ -30,7 +30,7 @@ class StoreController extends Controller
     public function show(Store $store): View
     {
         return view('pages.admin.stores.show', [
-            'store' => $store->load('owner')->loadCount('products'),
+            'store' => $store->load(['owner', 'sustainabilityClaims'])->loadCount('products'),
         ]);
     }
 

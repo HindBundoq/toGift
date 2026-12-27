@@ -74,6 +74,17 @@
                     @endif
                 </div>
             </div>
+            @if($store->approvedSustainabilityClaims->isNotEmpty())
+                <div class="store-profile__sustainability" aria-label="{{ __('Sustainability badges') }}">
+                    @foreach($store->approvedSustainabilityClaims as $claim)
+                        @php($badge = \App\Models\StoreSustainabilityClaim::BADGES[$claim->badge])
+                        <span class="store-profile__eco-badge" title="{{ __('Reviewed by toGift') }}">
+                            <i class="bi bi-{{ $badge['icon'] }}" aria-hidden="true"></i>
+                            {{ __($badge['label']) }}
+                        </span>
+                    @endforeach
+                </div>
+            @endif
             @if($store->description)
                 <p class="store-profile__description" dir="auto">{{ $store->description }}</p>
             @endif
