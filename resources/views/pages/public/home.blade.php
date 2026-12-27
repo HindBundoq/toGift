@@ -200,7 +200,6 @@
                             <span class="home-v2-store-card__caption">
                                 <span class="home-v2-store-card__identity">
                                     <strong dir="auto">{{ $store->name }}</strong>
-                                    <small><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ __($store->governorate) }}</small>
                                 </span>
                                 <i class="bi bi-arrow-right home-v2-store-card__arrow" aria-hidden="true"></i>
                                 <span class="visually-hidden">{{ __('Visit store') }}</span>
