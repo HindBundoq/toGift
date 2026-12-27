@@ -1,6 +1,6 @@
 @props(['store'])
 @php
-    $approved = in_array($store->slug, ['petal-bloom', 'wrapped-with-love', 'olive-roots', 'luna-jewelry'], true);
+    $approved = in_array($store->slug, ['petal-bloom', 'wrapped-with-love', 'luna-jewelry'], true);
     $cover = 'images/stores/covers/'.$store->slug.'.webp';
 @endphp
 <span class="home-v2-store-media">

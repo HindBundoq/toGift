@@ -33,6 +33,21 @@ class HomeCatalogAssetResolutionTest extends TestCase
         $this->assertStringContainsString('loading="lazy"', $html);
     }
 
+    public function test_home_uses_matching_photo_for_known_demo_editions(): void
+    {
+        Storage::fake('public');
+        foreach ([
+            'Minimalist Chain Bracelet — Celebration Set' => 'bracelet',
+            'Woven Wall Hanging — Signature Edition' => 'woven',
+            'Storytime Puppet Pair — Celebration Set' => 'puppet',
+            'Reading Notes Journal — Jordanian Maker Edition' => 'journal',
+        ] as $name => $photo) {
+            $product = $this->product(['name' => $name, 'image_path' => 'demo/products/gift-placeholder.svg']);
+            $html = Blade::render('<x-home-v2-product-media :product="$product" />', ['product' => $product]);
+            $this->assertStringContainsString('images/home-v2/tiles/product-'.$photo.'.webp', $html);
+        }
+    }
+
     public function test_occasion_image_prefers_the_inventory_webp_for_seeded_demo_art(): void
     {
         Storage::fake('public');

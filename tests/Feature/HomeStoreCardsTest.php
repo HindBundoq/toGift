@@ -19,6 +19,8 @@ class HomeStoreCardsTest extends TestCase
             ->assertSee('home-v2-stores__gallery', false)
             ->assertSee(route('stores.show', $store), false)
             ->assertSee('images/home-v2/tiles/store-petal-bloom.webp', false)
+            ->assertSee('home-v2-store-card__identity', false)
+            ->assertSee('bi-geo-alt', false)
             ->assertSee('Amman')
             ->assertSee('Visit store')
             ->assertDontSee('1 gifts')

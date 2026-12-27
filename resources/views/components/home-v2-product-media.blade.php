@@ -6,7 +6,9 @@
         'Storytime Puppet Pair' => 'puppet',
         'Reading Notes Journal' => 'journal',
     ];
-    $photo = $photos[$product->name] ?? null;
+    // Match the three known edition suffixes from ToGiftDemoSeeder.
+    $baseName = preg_replace('/ — (Signature Edition|Celebration Set|Jordanian Maker Edition)$/u', '', $product->name);
+    $photo = $photos[$baseName] ?? null;
     $catalog = 'products/'.$product->slug.'.webp';
     $path = $product->image_path;
     // A local storage file must actually be reachable through public/storage.
