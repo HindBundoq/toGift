@@ -19,7 +19,7 @@
                     <div class="offcanvas-body">
                         <form id="discover-filters" method="GET" action="{{ route('products.index') }}">
                             @if(!empty($filters['q']))<input type="hidden" name="q" value="{{ $filters['q'] }}">@endif
-                            <input type="hidden" id="discover-sort-value" name="sort" value="{{ $filters['sort'] ?? 'newest' }}">
+                            @if(!empty($filters['store']))<input type="hidden" name="store" value="{{ $filters['store'] }}">@endif
                             @if($errors->any())
                                 <div class="alert alert-danger" role="alert">
                                     @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
@@ -52,17 +52,6 @@
                                     </select>
                                 </details>
 
-                                <details class="discover-filter-group" @if(!empty($filters['store'])) open @endif>
-                                    <summary>{{ __('Store') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-                                    <label class="visually-hidden" for="discover-store">{{ __('Store') }}</label>
-                                    <select name="store" id="discover-store" class="form-select">
-                                        <option value="">{{ __('Any store') }}</option>
-                                        @foreach($stores as $store)
-                                            <option value="{{ $store->slug }}" @selected(($filters['store'] ?? '') === $store->slug)>{{ $store->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </details>
-
                                 <details class="discover-filter-group" @if(isset($filters['min']) || isset($filters['max'])) open @endif>
                                     <summary>{{ __('Price (JOD)') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
                                     <div class="row g-2">
@@ -77,6 +66,15 @@
                                     </div>
                                 </details>
 
+                                <div class="discover-filter-group">
+                                    <label for="discover-sort">{{ __('Sort by') }}</label>
+                                    <select id="discover-sort" name="sort" class="form-select">
+                                        <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>{{ __('Newest') }}</option>
+                                        <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>{{ __('Price: low to high') }}</option>
+                                        <option value="price_desc" @selected(($filters['sort'] ?? '') === 'price_desc')>{{ __('Price: high to low') }}</option>
+                                    </select>
+                                </div>
+
                                 <div class="d-grid gap-2 discover-filter-actions">
                                     <button type="submit" class="btn discover-apply">{{ __('Apply filters') }}</button>
                                     <a href="{{ route('products.index') }}" class="btn discover-clear">{{ __('Clear all') }}</a>
@@ -87,19 +85,7 @@
                 </div>
             </aside>
 
-            <section class="discover-results" aria-labelledby="discover-results-title">
-                <div class="discover-results-heading">
-                    <p id="discover-results-title" class="discover-results-count">{{ __(':count gifts found', ['count' => $products->total()]) }}</p>
-                    <div class="discover-sort">
-                        <label for="discover-sort">{{ __('Sort by') }}</label>
-                        <select id="discover-sort" form="discover-filters" class="form-select" onchange="document.getElementById('discover-sort-value').value = this.value; this.form.requestSubmit()">
-                            <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>{{ __('Newest') }}</option>
-                            <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>{{ __('Price: low to high') }}</option>
-                            <option value="price_desc" @selected(($filters['sort'] ?? '') === 'price_desc')>{{ __('Price: high to low') }}</option>
-                        </select>
-                    </div>
-                </div>
-
+            <section class="discover-results" aria-labelledby="discover-title">
                 @if($products->isEmpty())
                     <x-empty icon="search-heart" :title="__('No gifts match those filters')" :text="__('Try another occasion or widen the price range.')">
                         <a href="{{ route('products.index') }}" class="btn discover-apply">{{ __('Show all gifts') }}</a>
