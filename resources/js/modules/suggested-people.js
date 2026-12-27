@@ -29,7 +29,7 @@ export function initSuggestedPeople() {
                     throw new Error();
                 }
 
-                button.classList.replace('btn-primary', 'btn-glass');
+                button.classList.replace('btn-outline-primary', 'btn-glass');
                 button.setAttribute('aria-pressed', 'true');
                 button.title = button.dataset.followingLabel;
                 icon.className = 'bi bi-check2';
@@ -39,12 +39,6 @@ export function initSuggestedPeople() {
                 error.hidden = false;
                 button.disabled = false;
             }
-        });
-    });
-
-    document.querySelectorAll('[data-open-people-search]').forEach(button => {
-        button.addEventListener('click', () => {
-            document.dispatchEvent(new CustomEvent('wishly:search-people'));
         });
     });
 }

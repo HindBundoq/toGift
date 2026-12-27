@@ -188,3 +188,17 @@
 /* Keep the shared footer links and feedback functionality, matching the approved home palette. */
 #main:has(> .home-v2) + .storefront-footer { background: var(--wl-cherry-dark); color: #f0dce3; }
 #main:has(> .home-v2) + .storefront-footer .footer-bottom { color: #f0dce3; border-color: #ffffff30; }
+
+/* Signed-in home keeps the same film, with more room for useful personal content. */
+.home-v2--personal .wishly-hero { min-height: 60svh; padding-block: 6.25rem 3.5rem; }
+.home-v2--personal .wishly-hero h1 { font-size: clamp(2rem, 4vw, 3.4rem); margin-bottom: .7rem; }
+.home-v2--personal .wishly-hero__description { margin-bottom: 1.15rem; }
+.home-v2--personal .wishly-hero .btn { min-height: 2.65rem; font-size: 1rem; }
+.home-v2--personal .wishly-hero__scroll { bottom: .6rem; width: 2rem; height: 2rem; }
+.home-upcoming { padding-block: clamp(1.5rem, 3vw, 2.5rem) 0; }
+.home-upcoming__grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; }
+.home-upcoming__grid .account-upcoming__row { background: var(--wl-surface); border: 1px solid var(--wl-border); border-radius: 16px; padding: .8rem; margin: 0; }
+.home-v2--personal .account-feed__columns--single { grid-template-columns: minmax(0,1fr); }
+[dir="rtl"] .home-v2 h2, [dir="rtl"] .home-v2 h3, [dir="rtl"] .home-v2--personal .wishly-hero h1 { letter-spacing: normal; }
+@media (max-width: 991.98px) { .home-upcoming__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 575.98px) { .home-v2--personal .wishly-hero { min-height: 65svh; padding-block: 5.5rem 3.5rem; } .home-upcoming__grid { grid-template-columns: minmax(0,1fr); } }

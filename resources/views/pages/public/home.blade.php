@@ -1,5 +1,5 @@
 <x-layouts.app :hero-nav="true" nav-tone="dark">
-    <div class="home-v2" style="--home-hero-image: url('{{ asset('images/home-v2/hero.jpg') }}');">
+    <div class="home-v2 {{ auth()->user()?->isPersonal() ? 'home-v2--personal' : '' }}" style="--home-hero-image: url('{{ asset('images/home-v2/hero.jpg') }}');">
     {{-- Video hero: the neutral surface is the fallback when no video is installed. --}}
     <section class="hero" aria-labelledby="hero-title">
         <div class="wishly-hero" data-nav-hero>
@@ -25,7 +25,7 @@
                 </div>
             </div>
 
-            <a class="wishly-hero__scroll" href="{{ auth()->guest() ? '#how-it-works-title' : '#new-title' }}" aria-label="{{ __('Scroll to explore') }}">
+            <a class="wishly-hero__scroll" href="{{ auth()->guest() ? '#how-it-works-title' : (auth()->user()?->isPersonal() ? ($activity['upcoming']->isNotEmpty() ? '#upcoming-title' : '#suggested-people') : '#new-title') }}" aria-label="{{ __('Scroll to explore') }}">
                 <span aria-hidden="true"></span>
             </a>
 
@@ -33,57 +33,28 @@
 
     </section>
 
-    @auth
-        @if(auth()->user()->isPersonal())
-            <section class="home-section suggested-people container container-wide {{ $suggestedPeople->isEmpty() ? 'suggested-people--empty' : '' }}"
-                     @if($suggestedPeople->isNotEmpty()) aria-labelledby="suggested-people-title" @else aria-label="{{ __('Find more people') }}" @endif data-suggested-people>
-                @if($suggestedPeople->isNotEmpty())
-                    <h2 class="section-title suggested-people__title" id="suggested-people-title">{{ __('Suggested people') }}</h2>
-                @endif
-                <div class="suggested-people__track" role="region" aria-label="{{ $suggestedPeople->isNotEmpty() ? __('Suggested people') : __('Find more people') }}">
-                    @foreach($suggestedPeople as $person)
-                        @php($mutuals = $person->followers->take(2))
-                        @php($avatarUrl = \App\Support\ImageStore::url($person->avatar_path))
-                        <article class="suggested-person">
-                            <div class="suggested-person__identity">
-                                <a class="suggested-person__avatar" href="{{ route('profiles.show', $person) }}" aria-label="{{ __('View :name profile', ['name' => $person->full_name]) }}">
-                                    @if($avatarUrl)
-                                        <img src="{{ $avatarUrl }}" alt="" width="64" height="64" loading="lazy">
-                                    @else
-                                        <span aria-hidden="true">{{ mb_substr($person->first_name, 0, 1) }}{{ mb_substr($person->last_name, 0, 1) }}</span>
-                                    @endif
-                                </a>
-                                <div class="suggested-person__details">
-                                    <a class="suggested-person__name" href="{{ route('profiles.show', $person) }}">{{ $person->full_name }}</a>
-                                    <span class="suggested-person__username">{{ '@'.$person->username }}</span>
-                                </div>
-                            </div>
-                            <p class="suggested-person__reason">
-                                @if($mutuals->count() > 1)
-                                    {{ __('Followed by :first and :second', ['first' => $mutuals[0]->full_name, 'second' => $mutuals[1]->full_name]) }}
-                                @elseif($mutuals->isNotEmpty())
-                                    {{ __('Followed by :name', ['name' => $mutuals->first()->full_name]) }}
-                                @else
-                                    {{ __('Suggested for you') }}
-                                @endif
-                            </p>
-                            <form class="suggested-person__follow" method="POST" action="{{ route('follows.store', $person) }}" data-suggested-follow>
-                                @csrf
-                                <button class="btn btn-sm btn-primary" type="submit" data-follow-label="{{ __('Follow') }}" data-following-label="{{ __('Following') }}">
-                                    <i class="bi bi-person-plus" aria-hidden="true"></i><span>{{ __('Follow') }}</span>
-                                </button>
-                                <span class="suggested-person__error" data-follow-error data-fallback="{{ __('Could not follow this person.') }}" role="status" hidden></span>
-                            </form>
-                        </article>
-                    @endforeach
-                    <button class="suggested-people__search" type="button" data-open-people-search>
-                        <span class="suggested-people__search-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
-                        <span>{{ __('Find more people') }}</span>
-                    </button>
-                </div>
-            </section>
+    @if(auth()->user()?->isPersonal())
+        @if($activity['upcoming']->isNotEmpty())
+            @include('pages.user._home-upcoming', ['upcoming' => $activity['upcoming']])
         @endif
-    @endauth
+        <section class="home-v2-inner suggested-people {{ $suggestedPeople->isEmpty() ? 'suggested-people--empty' : '' }}" id="suggested-people"
+                 @if($suggestedPeople->isNotEmpty()) aria-labelledby="suggested-people-title" @else aria-label="{{ __('Find people') }}" @endif data-suggested-people>
+            <div class="home-v2-heading">
+                @if($suggestedPeople->isNotEmpty())
+                    <h2 id="suggested-people-title">{{ __($suggestedPeople->contains(fn ($person) => $person->mutual_followers_count > 0) ? 'People you may know' : 'Discover people') }}</h2>
+                @endif
+                <a class="home-v2-link" href="{{ route('people.index') }}">{{ __('Find people') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            @if($suggestedPeople->isNotEmpty())
+                <div class="suggested-people__track">
+                    @foreach($suggestedPeople as $person)
+                        <x-suggested-person :person="$person" />
+                    @endforeach
+                </div>
+            @endif
+        </section>
+        @include('pages.user._home-activity', array_merge($activity, ['showGiftIdeas' => $recommendations->isEmpty()]))
+    @endif
 
     @guest
         <section class="home-v2-story" id="how-it-works-title" aria-labelledby="home-journey-heading">
@@ -110,7 +81,6 @@
                 @endforeach
             </ol>
         </section>
-    @endguest
 
     <section class="home-v2-stats" aria-label="{{ __('toGift community') }}">
         @foreach($homeStats as $label => $count)
@@ -121,6 +91,21 @@
             </div>
         @endforeach
     </section>
+    @endguest
+
+    @if($recommendations->isNotEmpty())
+        <section class="home-section container container-wide" aria-labelledby="recommendations-title">
+            <div class="mb-4">
+                <p class="home-kicker mb-1">{{ __('Based on your saved gifts') }}</p>
+                <h2 class="section-title mb-0" id="recommendations-title">{{ __('Picked for you') }}</h2>
+            </div>
+            <div class="row g-3 g-lg-4">
+                @foreach($recommendations as $product)
+                    <div class="col-6 col-lg-3"><x-gift-card :product="$product" :tag="__($product->category->name)" /></div>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     @if($occasions->isNotEmpty())
         @php($occasionFeature = $occasions->firstWhere('slug', 'birthday') ?? $occasions->first())
@@ -144,20 +129,6 @@
                         </a>
                     @endforeach
                 </div>
-            </div>
-        </section>
-    @endif
-
-    @if($recommendations->isNotEmpty())
-        <section class="home-section container container-wide" aria-labelledby="recommendations-title">
-            <div class="mb-4">
-                <p class="home-kicker mb-1">{{ __('Based on your saved gifts') }}</p>
-                <h2 class="section-title mb-0" id="recommendations-title">{{ __('Picked for you') }}</h2>
-            </div>
-            <div class="row g-3 g-lg-4">
-                @foreach($recommendations as $product)
-                    <div class="col-6 col-lg-3"><x-gift-card :product="$product" :tag="__($product->category->name)" /></div>
-                @endforeach
             </div>
         </section>
     @endif
@@ -208,10 +179,6 @@
                 </div>
             </div>
         </section>
-    @endif
-
-    @if($activity !== null)
-        @include('pages.user._home-activity', $activity)
     @endif
 
     @guest

@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
 // Personal accounts: email verification is not required to use the gifting features.
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/home', [User\HomeController::class, 'index'])->name('feed');
+    Route::get('/people', [User\PeopleController::class, 'index'])->middleware('throttle:60,1')->name('people.index');
     Route::resource('gift-planner', User\GiftPlanController::class)->parameters(['gift-planner' => 'giftPlan'])->only(['index', 'store', 'update', 'destroy']);
 
     Route::post('/wishlist-collections', [User\WishlistController::class, 'createCollection'])->name('wishlist.collections.store');

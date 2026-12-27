@@ -24,9 +24,7 @@ class PeopleRecommendations
             ->whereNotIn('id', $followedIds);
 
         $mutualFollowers = fn ($query) => $query
-            ->whereIn('id', $eligibleFollowedIds)
-            ->where('users.role', 'user')
-            ->where('users.is_active', true);
+            ->whereIn($query->qualifyColumn('id'), $eligibleFollowedIds);
 
         $recommendations
             ->withCount(['followers as mutual_followers_count' => $mutualFollowers])

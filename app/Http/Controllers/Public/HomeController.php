@@ -28,11 +28,11 @@ class HomeController extends Controller
             'occasions' => $occasions->forToday(),
             'featured' => $featuredProducts->forHomepage(),
             'stores' => Store::selling()->withCount(['products' => fn ($q) => $q->available()])->latest('approved_at')->take(4)->get(),
-            'homeStats' => [
+            'homeStats' => $user === null ? [
                 'Wishlists created' => WishlistCollection::count() + WishlistItem::whereNull('wishlist_collection_id')->distinct()->count('user_id'),
                 'Wishes added' => WishlistItem::count(),
                 'Wishes fulfilled' => WishlistItem::whereNotNull('gifted_at')->count(),
-            ],
+            ] : [],
             'groupGiftCount' => GroupGift::where('status', 'completed')->count(),
         ]);
     }

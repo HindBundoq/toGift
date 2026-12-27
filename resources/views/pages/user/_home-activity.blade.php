@@ -5,9 +5,9 @@
             <h2 class="section-title mb-1" id="account-home-title">{{ __('My activity') }}</h2>
             <p class="text-secondary mb-0">{{ __('Hi :name!', ['name' => $user->first_name]) }} · {{ __('Friends you follow') }}: {{ $friendCount }}</p>
         </div>
-        <button type="button" class="btn account-btn account-btn--green" data-bs-toggle="modal" data-bs-target="#wishlySearch">
+        <a href="{{ route('people.index') }}" class="btn account-btn account-btn--green">
             <i class="bi bi-people" aria-hidden="true"></i> {{ __('Find friends') }}
-        </button>
+        </a>
     </div>
 
     @unless($user->canReceiveGifts())
@@ -21,7 +21,7 @@
         </section>
     @endunless
 
-    <div class="account-feed__columns">
+    <div class="account-feed__columns account-feed__columns--single">
         <div class="account-feed__main">
             @if($groupGifts->isNotEmpty())
                 <section class="account-panel mb-4" aria-labelledby="gt-title">
@@ -50,7 +50,7 @@
                              :title="$friendCount ? __('No new wishes yet') : __('Follow friends to see their wishes')"
                              :text="$friendCount ? __('Your friends’ new wishes will appear here.') : __('Find your friends or share your profile so they can find you.')">
                         <div class="account-actions justify-content-center">
-                            <button type="button" class="btn account-btn account-btn--green" data-bs-toggle="modal" data-bs-target="#wishlySearch"><i class="bi bi-search" aria-hidden="true"></i>{{ __('Find friends') }}</button>
+                            <a href="{{ route('people.index') }}" class="btn account-btn account-btn--green"><i class="bi bi-search" aria-hidden="true"></i>{{ __('Find friends') }}</a>
                             <a href="{{ route('profiles.show', $user) }}" class="btn account-btn account-btn--outline">{{ __('View my profile link') }}</a>
                         </div>
                     </x-empty>
@@ -67,31 +67,11 @@
             </section>
         </div>
 
-        <aside class="account-panel account-upcoming" aria-labelledby="upcoming-title">
-            <h2 class="account-heading" id="upcoming-title"><i class="bi bi-calendar-heart" aria-hidden="true"></i>{{ __('Next 60 days') }}</h2>
-            @forelse($upcoming as $o)
-                <a href="{{ route('profiles.show', $o['uo']->user) }}" class="account-upcoming__row">
-                    <span class="account-date">
-                        <small>{{ $o['next']->locale(app()->getLocale())->translatedFormat('M') }}</small>
-                        <strong>{{ $o['next']->format('j') }}</strong>
-                    </span>
-                    <span class="flex-grow-1">
-                        <span class="d-block fw-semibold">{{ __($o['uo']->occasion->name) }}</span>
-                        <span class="small text-secondary"><bdi>{{ $o['uo']->user->first_name }}</bdi> · {{ $o['next']->isToday() ? __('Today!') : __('In :days days', ['days' => (int) now()->startOfDay()->diffInDays($o['next'])]) }}</span>
-                    </span>
-                    <x-avatar :user="$o['uo']->user" :size="36" />
-                </a>
-            @empty
-                <div class="account-upcoming__empty">
-                    <span class="account-icon"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span>
-                    <p>{{ __("No friends' occasions in the next 60 days.") }}</p>
-                </div>
-            @endforelse
-            <a href="{{ route('user-occasions.index') }}" class="btn account-btn account-btn--outline w-100 mt-3"><i class="bi bi-calendar-plus" aria-hidden="true"></i>{{ __('Manage my occasions') }}</a>
-        </aside>
+
     </div>
 
-    <section class="account-suggestions" aria-labelledby="suggestions-title">
+    <section class="account-suggestions" @if($showGiftIdeas ?? true) aria-labelledby="suggestions-title" @else aria-label="{{ __('Ask for a personal suggestion') }}" @endif>
+        @if($showGiftIdeas ?? true)
         <div class="account-section-head">
             <h2 class="account-heading mb-0" id="suggestions-title">{{ __('Gift ideas for you') }}</h2>
             <a href="{{ route('products.index') }}" class="account-text-link">{{ __('View all gifts') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
@@ -104,6 +84,7 @@
             </div>
         @else
             <x-empty class="account-empty" :title="__('Gifts are on their way')" :text="__('Check back soon.')" />
+        @endif
         @endif
         <a href="{{ route('chat.index') }}" class="account-assistant-link">
             <span class="account-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>

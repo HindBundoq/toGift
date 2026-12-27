@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Occasion;
 use App\Models\Product;
 use App\Models\Store;
-use App\Models\User;
+use App\Services\PeopleSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, PeopleSearch $peopleSearch): JsonResponse
     {
         $data = $request->validate([
             'q' => ['required', 'string', 'min:2', 'max:80'],
@@ -71,20 +71,7 @@ class SearchController extends Controller
         }
 
         if (in_array($type, ['all', 'people'], true)) {
-            $viewer = $request->user();
-            $people = User::query()->where('role', 'user')->where('is_active', true)
-                ->where(function ($query) use ($viewer) {
-                    $query->where('wishlist_visibility', 'public');
-                    if ($viewer) {
-                        $query->orWhere('id', $viewer->id)
-                            ->orWhereHas('followers', fn ($followers) => $followers->whereKey($viewer->id));
-                    }
-                })
-                ->where(fn ($query) => $query
-                    ->whereRaw("username LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("first_name LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("last_name LIKE ? ESCAPE '!'", [$pattern]))
-                ->orderBy('first_name')->limit($limit)
+            $people = $peopleSearch->query($request->user(), $term)->limit($limit)
                 ->get(['id', 'username', 'first_name', 'last_name']);
 
             foreach ($people as $person) {

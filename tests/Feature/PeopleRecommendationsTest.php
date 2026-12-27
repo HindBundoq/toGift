@@ -81,13 +81,14 @@ class PeopleRecommendationsTest extends TestCase
             ->assertSee('data-suggested-people', false)
             ->assertSee($suggested->full_name)
             ->assertSee('@'.$suggested->username)
-            ->assertSee('data-open-people-search', false)
+            ->assertSee(route('people.index'), false)
+            ->assertSee('Discover people')
             ->assertSee(route('profiles.show', $suggested), false);
 
         $this->withSession(['locale' => 'ar'])->get(route('home'))
             ->assertOk()
             ->assertSee('lang="ar" dir="rtl"', false)
-            ->assertSee('أشخاص مقترحون');
+            ->assertSee('اكتشف أشخاصًا');
 
         $this->actingAs(User::factory()->vendor()->create())->get(route('home'))
             ->assertOk()->assertDontSee('data-suggested-people', false);
@@ -101,7 +102,7 @@ class PeopleRecommendationsTest extends TestCase
         $this->actingAs($viewer)->get(route('home'))
             ->assertOk()
             ->assertSee('suggested-people--empty', false)
-            ->assertSee('Find more people')
+            ->assertSee('Find people')
             ->assertDontSee('Suggested people');
     }
 

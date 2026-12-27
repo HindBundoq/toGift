@@ -323,3 +323,28 @@ body:has(.hero-light) .site-nav.is-over-hero { --nav-text: var(--wl-ink); --nav-
     body:has(.hero-light) .site-nav.is-over-hero:has(.navbar-collapse.collapsing) { background-color: var(--wl-bg); }
 }
 
+
+/* Personal navigation: profile and account controls have separate actions. */
+.site-nav--personal .nav-shell .btn-icon {
+    width: 2.65rem; height: 2.65rem; min-width: 2.65rem;
+    border: 0; background: transparent; box-shadow: none; color: var(--nav-text);
+    font-size: 1.15rem;
+}
+.site-nav--personal .nav-shell .btn-icon:hover { background: rgba(134,29,60,.10); }
+.site-nav--personal.is-over-hero[data-nav-tone="dark"] .nav-shell .btn-icon:hover { background: rgba(255,255,255,.15); }
+.site-nav--personal .nav-account { display: flex; align-items: center; gap: .1rem; }
+.site-nav--personal .nav-profile, .site-nav--personal .nav-account-toggle {
+    display: inline-grid; place-items: center; min-height: 44px; color: var(--nav-text);
+}
+.site-nav--personal .nav-profile { min-width: 44px; border-radius: 50%; }
+.site-nav--personal .nav-account-toggle { min-width: 32px; padding: 0 .35rem; border: 0; background: transparent; box-shadow: none; }
+.site-nav--personal .nav-badge { right: auto; inset-inline-end: 0; top: 0; }
+.site-nav--personal .nav-link { padding-inline: .55rem; }
+@media (max-width: 1199.98px) {
+    .site-nav--personal .navbar-collapse { padding: .75rem 0 .25rem; max-height: 70vh; overflow-y: auto; }
+    .site-nav--personal:has(.navbar-collapse.show), .site-nav--personal:has(.navbar-collapse.collapsing) { background-color: var(--wl-bg); }
+    .site-nav--personal.is-over-hero[data-nav-tone="dark"]:has(.navbar-collapse.show),
+    .site-nav--personal.is-over-hero[data-nav-tone="dark"]:has(.navbar-collapse.collapsing) { background-color: rgba(41,35,38,.96); }
+    .site-nav--personal .nav-account { flex-wrap: wrap; }
+    .site-nav--personal .nav-account .dropdown-menu { position: static; flex-basis: 100%; }
+}

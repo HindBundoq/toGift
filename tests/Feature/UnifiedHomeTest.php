@@ -33,6 +33,10 @@ class UnifiedHomeTest extends TestCase
             ->assertSee('data-nav-hero', false)
             ->assertSee('Less guessing.')
             ->assertSee('id="my-activity"', false)
+            ->assertSee('home-v2--personal', false)
+            ->assertDontSee('home-v2-stats', false)
+            ->assertSee('nav-profile', false)
+            ->assertSee('nav-language', false)
             ->assertSee('My wishlist');
 
         $this->get(route('feed'))->assertRedirect(route('home'));

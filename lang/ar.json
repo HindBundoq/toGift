@@ -866,5 +866,13 @@
     "Lowercase a-z": "حرف صغير (a-z)",
     "Number 0-9": "رقم (0-9)",
     "Special character": "رمز خاص",
-    "Create your wishlist and find wishes of people you love.": "أنشئ قائمة أمنياتك واكتشف أمنيات من تحب."
+    "Create your wishlist and find wishes of people you love.": "أنشئ قائمة أمنياتك واكتشف أمنيات من تحب.",
+    "Account menu": "قائمة الحساب",
+    "People you may know": "أشخاص قد تعرفهم",
+    "Discover people": "اكتشف أشخاصًا",
+    "Find people": "البحث عن أشخاص",
+    "Followed by people you follow": "يتابعه أشخاص تتابعهم",
+    "No suggestions yet": "لا توجد اقتراحات بعد",
+    "No people found": "لم يتم العثور على أشخاص",
+    "Clear": "مسح"
 }
