@@ -42,8 +42,10 @@ class ToGiftDemoSeederTest extends TestCase
         $this->assertSame(150, User::where('role', 'user')->count());
         $this->assertSame(35, User::where('role', 'vendor')->count());
         $this->assertSame(1, User::where('role', 'admin')->count());
-        $this->assertSame(12, DB::table('categories')->count());
-        $this->assertSame(18, DB::table('occasions')->where('is_personal', false)->count());
+        $this->assertSame(7, DB::table('categories')->where('is_active', true)->count());
+        $this->assertSame(19, DB::table('categories')->count());
+        $this->assertSame(20, DB::table('occasions')->where('is_personal', false)->count());
+        $this->assertSame(8, DB::table('occasions')->where('is_personal', false)->where('is_active', true)->count());
         $this->assertSame(25, DB::table('occasions')->where('is_personal', true)->count());
         $this->assertSame(20, DB::table('stores')->where('status', 'approved')->count());
         $this->assertSame(15, DB::table('stores')->whereIn('status', ['pending', 'rejected', 'suspended'])->count());

@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 
 class PeopleRecommendations
 {
-    public function for(User $user): Collection
+    public function for(User $user, int $limit = 4): Collection
     {
         $followedIds = $user->following()->pluck('users.id');
         $eligibleFollowedIds = $user->following()
@@ -35,7 +35,7 @@ class PeopleRecommendations
         return $recommendations
             ->orderBy('first_name')
             ->orderBy('last_name')
-            ->limit(4)
+            ->limit($limit)
             ->get();
     }
 }

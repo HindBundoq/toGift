@@ -1,43 +1,79 @@
-<x-layouts.app :title="$store->name" :hero-nav="true" nav-tone="dark">
-    @php($logo = \App\Support\ImageStore::url($store->logo_path))
-    <x-catalog-hero :title="$store->name" media="images/stores/hero">
-        <div class="store-identity">
-            @if($logo)
-                <img class="store-identity__logo" src="{{ $logo }}" alt="{{ $store->name }}">
-            @else
-                <span class="store-identity__logo store-initial">{{ mb_substr($store->name, 0, 1) }}</span>
+<x-layouts.app :title="$store->name">
+    @php
+        $logo = \App\Support\ImageStore::url($store->logo_path);
+        $cover = 'images/stores/covers/'.$store->slug.'.webp';
+        $existingPhoto = 'images/home-v2/tiles/store-'.$store->slug.'.webp';
+        $coverUrl = is_file(public_path($cover)) ? asset($cover)
+            : (is_file(public_path($existingPhoto)) ? asset($existingPhoto) : null);
+        $viewer = auth()->user();
+        $canMessage = $viewer?->isPersonal() && $viewer->is_active
+            && $store->owner?->is_active && $store->owner->isVendor();
+    @endphp
+
+    <div class="container container-wide discover-page store-profile">
+        <a href="{{ route('stores.index') }}" class="store-profile__back">
+            <i class="bi bi-arrow-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}" aria-hidden="true"></i>
+            {{ __('All stores') }}
+        </a>
+
+        <section class="store-profile__header" aria-labelledby="store-name">
+            <div class="store-profile__cover">
+                @if($coverUrl)
+                    <img src="{{ $coverUrl }}" alt="" decoding="async">
+                @else
+                    <i class="bi bi-shop" aria-hidden="true"></i>
+                @endif
+            </div>
+            <div class="store-profile__identity">
+                <div class="store-profile__logo">
+                    @if($logo)
+                        <img src="{{ $logo }}" alt="">
+                    @else
+                        <span aria-hidden="true">{{ mb_substr($store->name, 0, 1) }}</span>
+                    @endif
+                </div>
+                <div class="store-profile__details">
+                    <h1 id="store-name">
+                        <span dir="auto">{{ $store->name }}</span>
+                        <i class="bi bi-patch-check-fill store-profile__verified" title="{{ __('Verified by toGift') }}" aria-label="{{ __('Verified by toGift') }}" role="img"></i>
+                    </h1>
+                    @if($store->profile_review_count > 0)
+                        <div class="store-profile__rating" aria-label="{{ __('Rated :rating out of 5', ['rating' => number_format($store->profile_rating, 1)]) }}">
+                            <i class="bi bi-star-fill" aria-hidden="true"></i>
+                            <strong>{{ number_format($store->profile_rating, 1) }}</strong>
+                            <span>({{ $store->profile_review_count }})</span>
+                        </div>
+                    @endif
+                </div>
+                <div class="store-profile__actions">
+                    @if($canMessage)
+                        <a class="btn store-profile__message" href="{{ route('store-messages.show', $store) }}">
+                            <i class="bi bi-chat-dots" aria-hidden="true"></i> {{ __('Message store') }}
+                        </a>
+                    @endif
+                </div>
+            </div>
+            @if($store->description)
+                <p class="store-profile__description" dir="auto">{{ $store->description }}</p>
             @endif
-            <span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ __($store->governorate) }}<br>
-                <i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ __('Verified by toGift') }}
-            </span>
-        </div>
-    </x-catalog-hero>
-    <div class="container container-wide storefront-page">
-        <a href="{{ route('stores.index') }}" class="store-back">{{ __('All stores') }}</a>
-        @if(auth()->user()?->isPersonal() && $store->owner?->is_active)
-            <a class="btn btn-glass mb-3" href="{{ route('store-messages.show', $store) }}"><i class="bi bi-chat-dots" aria-hidden="true"></i> {{ __('Message store') }}</a>
-        @endif
-        @if($store->description)
-            <section class="store-about">
-                <h2>{{ __('About the store') }}</h2>
-                <p>{{ $store->description }}</p>
-            </section>
-        @endif
+        </section>
+
         @if(!$store->canSell())
             <x-empty icon="pause-circle" :title="__('This store is taking a short break')" :text="__('Its gifts will be back soon.')" />
         @else
-            <section aria-labelledby="store-products">
-                <div class="catalog-heading">
-                    <h2 id="store-products">{{ __('Gifts from this store') }}</h2>
+            <section class="store-profile__catalog" aria-labelledby="store-products">
+                <div class="store-profile__catalog-heading">
+                    <h2 id="store-products">{{ __('Products') }}</h2>
                     <span>{{ __(':count gifts found', ['count' => $products->total()]) }}</span>
                 </div>
-                <form class="store-search-bar" method="GET" action="{{ route('stores.show', $store) }}">
-                    <div>
-                        <label for="store-gifts-query" class="form-label">{{ __('Search gifts') }}</label>
+                <form class="store-profile__filters" method="GET" action="{{ route('stores.show', $store) }}">
+                    <div class="store-profile__search">
+                        <label for="store-gifts-query" class="visually-hidden">{{ __('Search gifts') }}</label>
+                        <i class="bi bi-search" aria-hidden="true"></i>
                         <input type="search" name="q" id="store-gifts-query" maxlength="80" dir="auto" class="form-control" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search gifts') }}">
                     </div>
-                    <div>
-                        <label for="store-gifts-sort" class="form-label">{{ __('Sort by') }}</label>
+                    <div class="store-profile__sort">
+                        <label for="store-gifts-sort" class="visually-hidden">{{ __('Sort by') }}</label>
                         <select name="sort" class="form-select" id="store-gifts-sort">
                             <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>{{ __('Newest') }}</option>
                             <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>{{ __('Price: low to high') }}</option>
@@ -45,18 +81,20 @@
                         </select>
                     </div>
                     <button class="btn discover-apply" type="submit">{{ __('Apply filters') }}</button>
-                    <a class="btn discover-clear" href="{{ route('stores.show', $store) }}">{{ __('Clear all') }}</a>
+                    @if(!empty($filters['q']) || ($filters['sort'] ?? 'newest') !== 'newest')
+                        <a class="btn discover-clear" href="{{ route('stores.show', $store) }}">{{ __('Clear all') }}</a>
+                    @endif
                 </form>
                 @if($errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
                 @if($products->isEmpty())
                     <x-empty :title="__('No gifts match those filters')" :text="__('Try another search.')" />
                 @else
-                    <div class="row g-3 g-lg-4">
+                    <div class="row g-3 g-lg-4 store-profile__grid">
                         @foreach($products as $product)
                             <div class="col-6 col-md-4 col-lg-3"><x-discover-card :product="$product" :wished="in_array($product->id, $wishedIds)" /></div>
                         @endforeach
                     </div>
-                    <x-catalog-pagination :items="$products" />
+                    <x-catalog-pagination :items="$products" :arrows="true" />
                 @endif
             </section>
         @endif

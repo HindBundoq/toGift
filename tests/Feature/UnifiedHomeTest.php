@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Occasion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,6 +14,8 @@ class UnifiedHomeTest extends TestCase
     public function test_guest_and_personal_user_share_the_same_hero_and_home_view(): void
     {
         $this->withoutVite();
+        $product = $this->product();
+        Occasion::create(['name' => 'Christmas', 'slug' => 'christmas', 'is_personal' => false, 'is_active' => true, 'date' => '2000-12-25', 'is_recurring' => true]);
 
         $this->withSession(['locale' => 'en'])->get(route('home'))
             ->assertOk()
@@ -25,6 +28,9 @@ class UnifiedHomeTest extends TestCase
             ->assertDontSee('home-v2-story__feature', false)
             ->assertDontSee('images/home-v2/wish.jpg', false)
             ->assertSee('home-v2-stats', false)
+            ->assertSee('home-v2-occasions', false)
+            ->assertSee('home-v2-stores__gallery', false)
+            ->assertSee('home-v2-gifts__layout', false)
             ->assertDontSee('id="my-activity"', false);
 
         $this->actingAs(User::factory()->create())->get(route('home'))
@@ -34,6 +40,12 @@ class UnifiedHomeTest extends TestCase
             ->assertSee('Less guessing.')
             ->assertSee('id="my-activity"', false)
             ->assertSee('home-v2--personal', false)
+            ->assertSee("Friends' new wishes")
+            ->assertSee('home-v2-stores__gallery', false)
+            ->assertSee('home-v2-gifts__layout', false)
+            ->assertSee('home-v2-occasions', false)
+            ->assertSee(route('stores.show', $product->store), false)
+            ->assertDontSee('home-v2-story', false)
             ->assertDontSee('home-v2-stats', false)
             ->assertSee('nav-profile', false)
             ->assertSee('nav-language', false)

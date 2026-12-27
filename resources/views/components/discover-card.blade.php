@@ -41,9 +41,5 @@
                 </span>
             @endif
         </div>
-        <label class="discover-card__compare" hidden>
-            <input type="checkbox" class="form-check-input" data-compare-product="{{ $product->id }}" data-product-name="{{ __($product->name) }}" aria-label="{{ __('Add to comparison') }}: {{ __($product->name) }}">
-            {{ __('Compare') }}
-        </label>
     </div>
 </article>

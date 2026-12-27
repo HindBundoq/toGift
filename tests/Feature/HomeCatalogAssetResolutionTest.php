@@ -48,6 +48,21 @@ class HomeCatalogAssetResolutionTest extends TestCase
         }
     }
 
+    public function test_personal_home_uses_new_demo_photos_and_does_not_replace_real_avatars(): void
+    {
+        $product = $this->product(['name' => 'Chocolate Moments', 'image_path' => 'demo/products/gift-placeholder.svg']);
+        $html = Blade::render('<x-home-v2-product-media :product="$product" />', ['product' => $product]);
+        $this->assertStringContainsString('product-chocolate-moments.webp', $html);
+
+        $person = $this->person(['first_name' => 'Omar', 'last_name' => 'Haddad', 'username' => 'demo_user_121']);
+        $html = Blade::render('<x-home-avatar :user="$person" />', ['person' => $person]);
+        $this->assertStringContainsString('people/demo_user_121.webp', $html);
+
+        $other = $this->person(['first_name' => 'Omar', 'last_name' => 'Haddad']);
+        $html = Blade::render('<x-home-avatar :user="$person" />', ['person' => $other]);
+        $this->assertStringNotContainsString('people/demo_user_121.webp', $html);
+    }
+
     public function test_occasion_image_prefers_the_inventory_webp_for_seeded_demo_art(): void
     {
         Storage::fake('public');

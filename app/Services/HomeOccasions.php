@@ -7,14 +7,15 @@ use App\Support\OccasionDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
-// Which occasions the homepage offers today: seasons in their shopping window, then year-round ones.
+// Show the approved seasonal occasions, with timely ones first.
 class HomeOccasions
 {
     public function forToday(): Collection
     {
         // A plain date, so it compares cleanly with the stored occasion dates.
         $today = Carbon::parse(now(config('occasions.timezone'))->toDateString());
-        [$evergreen, $dated] = Occasion::active()->get()->partition->is_personal;
+        $priority = array_flip(config('occasions.featured'));
+        $dated = Occasion::active()->public()->whereIn('slug', array_keys($priority))->get();
 
         $inSeason = $dated
             ->map(fn (Occasion $occasion) => [$occasion, $this->seasonDate($occasion, $today)])
@@ -22,10 +23,9 @@ class HomeOccasions
             ->sortBy(fn (array $season) => $season[1]->timestamp)
             ->map(fn (array $season) => $season[0]);
 
-        $priority = array_flip(config('occasions.evergreen_priority'));
-        $evergreen = $evergreen->sortBy(fn (Occasion $occasion) => [$priority[$occasion->slug] ?? count($priority), $occasion->name]);
+        $remaining = $dated->whereNotIn('id', $inSeason->pluck('id'))->sortBy(fn (Occasion $occasion) => $priority[$occasion->slug]);
 
-        return $inSeason->concat($evergreen)->take(6)->values();
+        return $inSeason->concat($remaining)->take(6)->values();
     }
 
     // The occasion date whose shopping window includes today, or null.

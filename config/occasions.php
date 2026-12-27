@@ -3,17 +3,8 @@
 return [
     // Ordered public occasions shown in the storefront.
     'featured' => [
-        'christmas',
-        'ramadan',
-        'new-year',
-        'independence-day',
-        'valentines-day',
-        'mothers-day',
-        'eid-al-fitr',
-        'teachers-day',
-        'eid-al-adha',
-        'palm-sunday',
-        'jordanian-flag-day',
+        'ramadan', 'eid-al-fitr', 'eid-al-adha', 'christmas',
+        'valentines-day', 'mothers-day', 'independence-day', 'graduation-season',
     ],
 
     // The homepage works out "today" in this timezone.
@@ -26,9 +17,10 @@ return [
         'ramadan' => ['before' => 21, 'after' => 29],
         'eid-al-fitr' => ['before' => 21, 'after' => 2],
         'eid-al-adha' => ['before' => 21, 'after' => 3],
+        'graduation-season' => ['before' => 30, 'after' => 60],
     ],
 
-    // Year-round (undated, personal) occasions listed first on the homepage.
+    // Priority for legacy personal occasion consumers, separate from public browsing.
     'evergreen_priority' => ['birthday', 'graduation', 'wedding', 'engagement', 'wedding-anniversary', 'new-baby'],
 
     'icons' => [
@@ -43,5 +35,6 @@ return [
         'eid-al-adha' => 'gift',
         'palm-sunday' => 'flower2',
         'jordanian-flag-day' => 'flag',
+        'graduation-season' => 'mortarboard',
     ],
 ];

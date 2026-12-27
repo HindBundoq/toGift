@@ -8,6 +8,7 @@
 @import "./nav.css";
 @import "./cards.css";
 @import "./landing.css";
+@import "./store-gallery.css";
 @import "./home-v2.css";
 @import "./auth.css";
 @import "./account.css";
@@ -18,6 +19,6 @@
 @import "./wish-assistant.css";
 @import "./messaging.css";
 @import "./notifications.css";
+@import "./store-profile.css";
 @import "./partner.css";
-@import "./gift-comparison.css";
 

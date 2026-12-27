@@ -8,9 +8,22 @@
     ];
     // Match the three known edition suffixes from ToGiftDemoSeeder.
     $baseName = preg_replace('/ — (Signature Edition|Celebration Set|Jordanian Maker Edition)$/u', '', $product->name);
+    $path = $product->image_path;
+    // Extra photos depict the named demo products only, never a real seller's uploads.
+    if ($path && str_starts_with($path, 'demo/products/')) {
+        $photos += [
+            'Chocolate Moments' => 'chocolate-moments',
+            'Dark Chocolate Olive Branches' => 'dark-chocolate',
+            'Terracotta Table Planter' => 'terracotta-planter',
+            'Olive Canvas Weekend Bag' => 'weekend-bag',
+            'Cozy Home Gift Box' => 'cozy-home',
+            'Handmade Olive Wood Bowl' => 'olive-bowl',
+            'Olive Branch Pendant' => 'olive-pendant',
+            'Olive Grove Notebook' => 'olive-notebook',
+        ];
+    }
     $photo = $photos[$baseName] ?? null;
     $catalog = 'products/'.$product->slug.'.webp';
-    $path = $product->image_path;
     // A local storage file must actually be reachable through public/storage.
     $available = fn ($file) => $file && !str_starts_with($file, 'demo/')
         && \Illuminate\Support\Facades\Storage::disk('public')->exists($file)
@@ -18,7 +31,7 @@
     $url = $available($catalog) ? \App\Support\ImageStore::url($catalog)
         : ($available($path) ? \App\Support\ImageStore::url($path) : null);
 
-    if (!$url && $photo) {
+    if (!$url && $photo && is_file(public_path('images/home-v2/tiles/product-'.$photo.'.webp'))) {
         $url = asset('images/home-v2/tiles/product-'.$photo.'.webp');
     }
     if (!$url && $path && str_starts_with($path, 'demo/') && is_file(public_path('images/'.$path))) {

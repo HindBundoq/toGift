@@ -11,7 +11,6 @@
     <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
     @if($themed)
         <header class="auth-screen__header">
-            <a href="{{ route('home') }}" aria-label="{{ __('toGift home') }}"><x-logo light /></a>
             <div class="auth-screen__links">
                 <a href="{{ route('home') }}"><i class="bi bi-house" aria-hidden="true"></i> {{ __('Home') }}</a>
                 <form method="POST" action="{{ route('locale.update') }}">
@@ -24,14 +23,15 @@
         </header>
         <main id="main" class="auth-screen__main flex-grow-1">
             <div class="auth-shell">
-                <div class="auth-editorial" aria-hidden="true">
-                    <img src="{{ asset('images/home-v2/joy.jpg') }}" alt="" width="1280" height="720" decoding="async">
-                    <p class="auth-editorial__caption">{{ __('Make a wish. Share the joy.') }}</p>
-                </div>
                 <div class="auth-panel">
+                    <a class="auth-panel__brand" href="{{ route('home') }}" aria-label="{{ __('toGift home') }}"><x-logo :size="44" /></a>
                     <h1>{{ $heading }}</h1>
                     @if($sub)<p class="auth-panel__intro">{{ $sub }}</p>@endif
                     {{ $slot }}
+                </div>
+                <div class="auth-editorial" aria-hidden="true">
+                    <img src="{{ asset('images/home-v2/joy.jpg') }}" alt="" width="1280" height="720" decoding="async">
+                    <p class="auth-editorial__caption">{{ __('Make a wish. Share the joy.') }}</p>
                 </div>
             </div>
         </main>

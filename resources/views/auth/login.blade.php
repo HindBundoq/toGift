@@ -18,5 +18,5 @@
 
         <button type="submit" class="btn auth-panel__submit">{{ __('Sign in') }}</button>
     </form>
-    <p class="auth-panel__switch">{{ __('New here?') }} <a href="{{ route('register', request('to') === 'sell' ? ['to' => 'sell'] : []) }}">{{ __('Create an account') }}</a></p>
+    <a class="btn auth-panel__alternate" href="{{ route('register', request('to') === 'sell' ? ['to' => 'sell'] : []) }}">{{ __('Create an account') }}</a>
 </x-layouts.auth>

@@ -1,4 +1,35 @@
 export function initSuggestedPeople() {
+    document.querySelectorAll('[data-suggested-people]').forEach(section => {
+        const track = section.querySelector('[data-people-track]');
+        const controls = section.querySelector('[data-people-arrows]');
+        if (!track || !controls) return;
+        const prev = controls.querySelector('[data-people-prev]');
+        const next = controls.querySelector('[data-people-next]');
+        const update = () => {
+            const max = Math.max(0, track.scrollWidth - track.clientWidth);
+            const offset = Math.abs(track.scrollLeft);
+            controls.hidden = max < 2;
+            prev.disabled = offset < 2;
+            next.disabled = offset >= max - 2;
+        };
+        const move = direction => {
+            const card = track.firstElementChild;
+            if (!card) return;
+            const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+            const rtl = getComputedStyle(track).direction === 'rtl';
+            track.scrollBy({
+                left: direction * (rtl ? -1 : 1) * (card.getBoundingClientRect().width + gap),
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            });
+        };
+        prev.addEventListener('click', () => move(-1));
+        next.addEventListener('click', () => move(1));
+        track.addEventListener('scroll', update, { passive: true });
+        if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
+        else window.addEventListener('resize', update);
+        update();
+    });
+
     document.querySelectorAll('[data-suggested-follow]').forEach(form => {
         const button = form.querySelector('button[type="submit"]');
         const icon = button.querySelector('i');

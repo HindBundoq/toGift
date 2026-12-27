@@ -33,9 +33,6 @@
                 @endif
 
                 <div class="product-detail__actions">
-                    @if($available)
-                        <a class="btn btn-outline-secondary" href="{{ route('gift-comparison.index', ['products' => [$product->id]]) }}">{{ __('Compare gifts') }}</a>
-                    @endif
                     @if($user?->isPersonal())
                         @if($available)
                             <a class="btn discover-apply" href="{{ route('gifts.create', $product) }}"><i class="bi bi-gift" aria-hidden="true"></i> {{ __('Send as a gift') }}</a>
@@ -58,9 +55,10 @@
                 <section class="product-detail__description">
                     <h3>{{ __('About this gift') }}</h3>
                     <p>{{ $product->description }}</p>
-                    @if($product->occasions->isNotEmpty())
+                    @php($visibleOccasions = $product->occasions->filter(fn ($occasion) => $occasion->is_active && ($occasion->is_personal || in_array($occasion->slug, config('occasions.featured'), true))))
+                    @if($visibleOccasions->isNotEmpty())
                         <div class="d-flex flex-wrap gap-2">
-                            @foreach($product->occasions as $occasion)
+                            @foreach($visibleOccasions as $occasion)
                                 <a class="chip" href="{{ route('products.index', ['occasion' => $occasion->slug]) }}">{{ __($occasion->name) }}</a>
                             @endforeach
                         </div>

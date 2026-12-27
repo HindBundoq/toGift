@@ -23,7 +23,7 @@ class HomeController extends Controller
 
         return view('pages.public.home', [
             'recommendations' => $user?->isPersonal() ? $recommendations->for($user) : collect(),
-            'suggestedPeople' => $user?->isPersonal() ? $people->for($user) : collect(),
+            'suggestedPeople' => $user?->isPersonal() ? $people->for($user, 8) : collect(),
             'activity' => $user?->isPersonal() ? $feed->for($user) : null,
             'occasions' => $occasions->forToday(),
             'featured' => $featuredProducts->forHomepage(),

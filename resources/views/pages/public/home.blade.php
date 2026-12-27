@@ -25,7 +25,7 @@
                 </div>
             </div>
 
-            <a class="wishly-hero__scroll" href="{{ auth()->guest() ? '#how-it-works-title' : (auth()->user()?->isPersonal() ? ($activity['upcoming']->isNotEmpty() ? '#upcoming-title' : '#suggested-people') : '#new-title') }}" aria-label="{{ __('Scroll to explore') }}">
+            <a class="wishly-hero__scroll" href="{{ auth()->guest() ? '#how-it-works-title' : (auth()->user()?->isPersonal() ? '#my-activity' : '#new-title') }}" aria-label="{{ __('Scroll to explore') }}">
                 <span aria-hidden="true"></span>
             </a>
 
@@ -34,26 +34,7 @@
     </section>
 
     @if(auth()->user()?->isPersonal())
-        @if($activity['upcoming']->isNotEmpty())
-            @include('pages.user._home-upcoming', ['upcoming' => $activity['upcoming']])
-        @endif
-        <section class="home-v2-inner suggested-people {{ $suggestedPeople->isEmpty() ? 'suggested-people--empty' : '' }}" id="suggested-people"
-                 @if($suggestedPeople->isNotEmpty()) aria-labelledby="suggested-people-title" @else aria-label="{{ __('Find people') }}" @endif data-suggested-people>
-            <div class="home-v2-heading">
-                @if($suggestedPeople->isNotEmpty())
-                    <h2 id="suggested-people-title">{{ __($suggestedPeople->contains(fn ($person) => $person->mutual_followers_count > 0) ? 'People you may know' : 'Discover people') }}</h2>
-                @endif
-                <a class="home-v2-link" href="{{ route('people.index') }}">{{ __('Find people') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-            </div>
-            @if($suggestedPeople->isNotEmpty())
-                <div class="suggested-people__track">
-                    @foreach($suggestedPeople as $person)
-                        <x-suggested-person :person="$person" />
-                    @endforeach
-                </div>
-            @endif
-        </section>
-        @include('pages.user._home-activity', array_merge($activity, ['showGiftIdeas' => $recommendations->isEmpty()]))
+        @include('pages.user._home-personal')
     @endif
 
     @guest
@@ -69,7 +50,7 @@
                         <span class="home-v2-story__number" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         @unless($loop->last)
                             <svg class="home-v2-story__path" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                                <path d="{{ $loop->first ? 'M 2 24 C 35 -1, 85 -1, 118 24' : 'M 2 6 C 35 31, 85 31, 118 6' }}" />
+                                <path d="M 2 24 C 35 -1, 85 -1, 118 24" />
                             </svg>
                         @endunless
                         <img src="{{ asset('images/home-v2/'.$image.'.jpg') }}" alt="" width="1280" height="720" loading="lazy" decoding="async">
@@ -92,20 +73,6 @@
         @endforeach
     </section>
     @endguest
-
-    @if($recommendations->isNotEmpty())
-        <section class="home-section container container-wide" aria-labelledby="recommendations-title">
-            <div class="mb-4">
-                <p class="home-kicker mb-1">{{ __('Based on your saved gifts') }}</p>
-                <h2 class="section-title mb-0" id="recommendations-title">{{ __('Picked for you') }}</h2>
-            </div>
-            <div class="row g-3 g-lg-4">
-                @foreach($recommendations as $product)
-                    <div class="col-6 col-lg-3"><x-gift-card :product="$product" :tag="__($product->category->name)" /></div>
-                @endforeach
-            </div>
-        </section>
-    @endif
 
     @if($occasions->isNotEmpty())
         @php($occasionFeature = $occasions->firstWhere('slug', 'birthday') ?? $occasions->first())
@@ -181,7 +148,7 @@
         </section>
     @endif
 
-    @guest
+    @if(auth()->guest() || auth()->user()?->isPersonal())
         <section class="home-v2-partner">
             <div class="home-v2-inner">
                 <div class="home-v2-partner__box" data-reveal>
@@ -190,6 +157,6 @@
                 </div>
             </div>
         </section>
-    @endguest
+    @endif
     </div>
 </x-layouts.app>

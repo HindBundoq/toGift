@@ -4,10 +4,14 @@
     $group = $item->activeGroupGift;
     $viewer = auth()->user();
 @endphp
-<article class="gift-card">
-    <x-festive-gift-ribbon />
+<article class="gift-card{{ ($homePreview ?? false) ? ' home-wish-card' : '' }}">
+    @unless($homePreview ?? false)<x-festive-gift-ribbon />@endunless
     <div class="gift-card__media">
-        <x-product-image :product="$product" alt="" />
+        @if($homePreview ?? false)
+            <x-home-v2-product-media :product="$product" />
+        @else
+            <x-product-image :product="$product" alt="" />
+        @endif
         @if($item->gifted_at)
             <div class="wish-state"><span><i class="bi bi-gift-fill text-cherry" aria-hidden="true"></i> {{ __('Wish granted') }}</span></div>
         @elseif(! $product->isAvailable())
@@ -16,10 +20,18 @@
         @if($group)<span class="gift-card__tag glass"><i class="bi bi-people-fill text-cherry" aria-hidden="true"></i> {{ __('Gift Together') }}</span>@endif
     </div>
     <div class="gift-card__body">
+        @if($homePreview ?? false)
+            <a class="home-wish-card__person" href="{{ route('profiles.show', $item->user) }}">
+                <x-home-avatar :user="$item->user" :size="24" />
+                <bdi>{{ $item->user->full_name }}</bdi>
+            </a>
+        @endif
         <a href="{{ route('products.show', $product) }}" class="gift-card__title">{{ __($product->name) }}</a>
         <span class="gift-card__store" dir="auto">{{ $product->store->name }}</span>
         <span class="gift-card__price"><x-money :amount="$product->price" /></span>
-        <span class="small">{{ __('Desired quantity') }}: {{ $item->quantity ?? 1 }}</span>
+        @if(!($homePreview ?? false) || $item->quantity > 1)
+            <span class="small">{{ __('Desired quantity') }}: {{ $item->quantity ?? 1 }}</span>
+        @endif
         @if($owner && isset($collections) && ! $item->gifted_at && ! $group)
             <form method="POST" action="{{ route('wishlist.items.update', $item) }}" class="mt-2 stretched-above">
                 @csrf @method('PATCH')
@@ -60,7 +72,7 @@
                         </form>
                     @else
                         <form method="POST" action="{{ route('wishlist.reserve', $item) }}">@csrf
-                            <button class="btn btn-sm btn-light">{{ __('Reserve secretly (48 hours)') }}</button>
+                            <button class="btn btn-sm btn-light" @if($homePreview ?? false) title="{{ __('Reserve secretly (48 hours)') }}" aria-label="{{ __('Reserve secretly (48 hours)') }}" @endif>{{ ($homePreview ?? false) ? __('Reserve quietly') : __('Reserve secretly (48 hours)') }}</button>
                         </form>
                     @endif
                     @unless($item->hasReservation())

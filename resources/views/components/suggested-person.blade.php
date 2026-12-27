@@ -1,17 +1,12 @@
 @props(['person', 'following' => false])
-@php($avatarUrl = \App\Support\ImageStore::url($person->avatar_path))
 <article class="suggested-person">
     <a class="suggested-person__avatar" href="{{ route('profiles.show', $person) }}" aria-label="{{ __('View :name profile', ['name' => $person->full_name]) }}">
-        @if($avatarUrl)
-            <img src="{{ $avatarUrl }}" alt="" width="64" height="64" loading="lazy" decoding="async">
-        @else
-            <span aria-hidden="true">{{ mb_substr($person->first_name, 0, 1) }}{{ mb_substr($person->last_name, 0, 1) }}</span>
-        @endif
+        <x-home-avatar :user="$person" :size="320" :cover="true" />
     </a>
     <a class="suggested-person__name" href="{{ route('profiles.show', $person) }}" dir="auto">{{ $person->full_name }}</a>
     <span class="suggested-person__username" dir="ltr">{{ '@'.$person->username }}</span>
     @if(($person->mutual_followers_count ?? 0) > 0)
-        <p class="suggested-person__reason">{{ __('Followed by people you follow') }} · {{ $person->mutual_followers_count }}</p>
+        <p class="suggested-person__reason">{{ $person->mutual_followers_count == 1 ? __('1 mutual connection') : __(':count mutual connections', ['count' => $person->mutual_followers_count]) }}</p>
     @endif
     <form class="suggested-person__follow" method="POST" action="{{ route('follows.store', $person) }}" data-suggested-follow>
         @csrf

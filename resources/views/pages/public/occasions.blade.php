@@ -1,72 +1,43 @@
-<x-layouts.app :title="__('Occasions')" :hero-nav="true" nav-tone="dark">
-    {{-- Seasonal highlight with the shared transparent navigation. --}}
-    @php
-            $heroPhoto = 'images/occasions/hero.webp';
-            if (!is_file(public_path($heroPhoto)) && $highlight) {
-                $heroPhoto = 'images/occasions/'.$highlight->slug.'.webp';
-            }
-        @endphp
-    <section @class(['occasion-page-hero', 'hero-light' => !is_file(public_path($heroPhoto))]) data-nav-hero aria-labelledby="occasion-page-title">
-        @if(is_file(public_path($heroPhoto)))
-            <div class="occasion-page-hero__art">
-                <img src="{{ asset($heroPhoto) }}" alt="" fetchpriority="high">
-            </div>
-        @endif
-        <div class="container container-wide occasion-page-hero__content">
-            <p class="occasion-page-hero__eyebrow">{{ __('A gift for every moment') }}</p>
-            <h1 id="occasion-page-title">{{ __('Occasions worth celebrating') }}</h1>
-            <p class="occasion-page-hero__description">{{ __('Find the perfect gift for every season and every special person in Jordan.') }}</p>
-
-            @if($highlight)
-                <div class="occasion-feature-label">
-                    <i class="bi bi-calendar-heart" aria-hidden="true"></i>
-                    <span>{{ __($highlight->name) }}</span>
-                    @if($daysUntil !== null)
-                        <span class="occasion-feature-label__date">
-                            {{ $daysUntil === 0 ? __('Today!') : __('In :days days', ['days' => $daysUntil]) }}
-                        </span>
-                    @endif
+<x-layouts.app :title="__('Occasions')">
+    <div class="container container-wide occasion-page discover-page mvp-occasion-page" data-occasion-carousel>
+        <header class="discover-page__header">
+            <h1 id="occasion-page-title">{{ __('Occasions') }}</h1>
+            @if($public->count() > 1)
+                <div class="occasion-carousel__controls" data-occasion-controls hidden>
+                    <button type="button" class="occasion-carousel__button" data-occasion-prev aria-controls="occasion-carousel-track" aria-label="{{ __('Previous') }}">
+                        <i class="bi bi-chevron-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="occasion-carousel__button" data-occasion-next aria-controls="occasion-carousel-track" aria-label="{{ __('Next') }}">
+                        <i class="bi bi-chevron-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i>
+                    </button>
                 </div>
-                <a class="btn occasion-page-cta" href="{{ route('products.index', ['occasion' => $highlight->slug]) }}">
-                    {{ __('Explore seasonal gifts') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                </a>
             @endif
-        </div>
-    </section>
-
-    <div class="container container-wide occasion-page">
-        {{-- Browse all active public occasions in a searchable card grid. --}}
+        </header>
         @if($public->isNotEmpty())
             <section class="occasion-page-section" aria-labelledby="occasion-browse-title">
-                <div class="mb-3">
-                    <p class="home-kicker mb-1">{{ __('Make it memorable') }}</p>
-                    <h2 class="section-title mb-1" id="occasion-browse-title">{{ __('Shop by occasion') }}</h2>
-                    <p class="text-secondary mb-0">{{ __('Choose an occasion to see matching gifts and stores.') }}</p>
-                </div>
-
-                <div data-occasion-picker>
-                    <div class="occasion-search mb-4">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <input type="search" class="form-control" dir="auto" data-occasion-search
-                               placeholder="{{ __('Search occasions in Arabic or English') }}"
-                               aria-label="{{ __('Search occasions in Arabic or English') }}" autocomplete="off">
-                    </div>
-                    <div class="occasion-grid">
+                <h2 id="occasion-browse-title" class="visually-hidden">{{ __('Shop by occasion') }}</h2>
+                <div>
+                    <div class="occasion-grid occasion-carousel__track" id="occasion-carousel-track" data-occasion-track tabindex="0" aria-label="{{ __('Shop by occasion') }}">
                         @foreach($public as $occasion)
                             <a class="occasion-grid-card {{ $selected?->id === $occasion->id ? 'is-selected' : '' }}"
-                               data-occasion-option data-search-text="{{ $occasion->name }} {{ __($occasion->name, [], 'ar') }} {{ __($occasion->name, [], 'en') }} {{ $occasion->slug }}"
                                href="{{ route('occasions.index', ['season' => $occasion->slug]) }}#occasion-gifts"
                                @if($selected?->id === $occasion->id) aria-current="true" @endif>
                                 <span class="home-season-card__media"><x-occasion-art :occasion="$occasion" /></span>
                                 <span class="occasion-grid-card__body">
                                     <span class="occasion-grid-card__name">{{ __($occasion->name) }}</span>
-                                    <small class="text-secondary">{{ $occasion->nextDate()?->locale(app()->getLocale())->translatedFormat('j F Y') ?? __('Date to be confirmed') }}</small>
-                                    <span class="occasion-card-count">{{ $occasion->products_count }} {{ __('gifts') }}</span>
+                                    <small class="occasion-carousel__date">@if($occasion->slug === 'graduation-season')
+                                        {{ __('Seasonal') }}
+                                    @elseif(in_array($occasion->slug, ['ramadan', 'eid-al-fitr', 'eid-al-adha']))
+                                        {{ $occasion->nextDate()?->locale(app()->getLocale())->translatedFormat('j F Y') ?? __('Date to be confirmed') }}
+                                        @if($occasion->nextDate()) · {{ __('Estimated date') }} @endif
+                                    @else
+                                        {{ $occasion->nextDate()?->locale(app()->getLocale())->translatedFormat('j F Y') ?? __('Date to be confirmed') }}
+                                    @endif</small>
+                                    <i class="bi bi-arrow-up-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }} occasion-carousel__open" aria-hidden="true"></i>
                                 </span>
                             </a>
                         @endforeach
                     </div>
-                    <p class="text-secondary py-4 text-center mb-0" data-occasion-empty role="status" hidden>{{ __('No matching occasions.') }}</p>
                 </div>
             </section>
         @endif
@@ -75,21 +46,20 @@
         <section id="occasion-gifts" class="occasion-page-section home-products" aria-labelledby="occasion-gifts-title">
             <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
-                    <p class="home-kicker mb-1">{{ __('Thoughtfully chosen') }}</p>
                     <h2 class="section-title mb-1" id="occasion-gifts-title">
                         {{ $selected ? __('Gift picks for :occasion', ['occasion' => __($selected->name)]) : __('Gifts worth giving') }}
                     </h2>
-                    <p class="text-secondary mb-0">{{ __('Discover gifts available from local stores.') }}</p>
+
                 </div>
                 <a class="fw-semibold" href="{{ route('products.index', $selected ? ['occasion' => $selected->slug] : []) }}">
-                    {{ __('View all gifts') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    {{ __('View all gifts') }} <i class="bi bi-arrow-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i>
                 </a>
             </div>
 
             @if($gifts->isNotEmpty())
                 <div class="row g-3 g-lg-4">
                     @foreach($gifts as $product)
-                        <div class="col-6 col-lg-3"><x-gift-card :product="$product" /></div>
+                        <div class="col-6 col-lg-3"><x-discover-card :product="$product" :wished="in_array($product->id, $wishedIds)" /></div>
                     @endforeach
                 </div>
             @else
@@ -101,7 +71,7 @@
                     <h3 class="h5 mt-4 mb-3">{{ __('Other gifts to explore') }}</h3>
                     <div class="row g-3 g-lg-4">
                         @foreach($latest as $product)
-                            <div class="col-6 col-lg-3"><x-gift-card :product="$product" /></div>
+                            <div class="col-6 col-lg-3"><x-discover-card :product="$product" :wished="in_array($product->id, $wishedIds)" /></div>
                         @endforeach
                     </div>
                 @endif
@@ -121,10 +91,9 @@
             <section class="occasion-page-section" aria-labelledby="occasion-stores-title">
                 <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
                     <div>
-                        <p class="home-kicker mb-1">{{ __('Made close to home') }}</p>
                         <h2 class="section-title mb-0" id="occasion-stores-title">{{ __('Stores for this occasion') }}</h2>
                     </div>
-                    <a class="fw-semibold" href="{{ route('stores.index') }}">{{ __('All stores') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    <a class="fw-semibold" href="{{ route('stores.index') }}">{{ __('All stores') }} <i class="bi bi-arrow-{{ app()->getLocale() === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i></a>
                 </div>
                 <div class="row g-3">
                     @foreach($stores as $store)

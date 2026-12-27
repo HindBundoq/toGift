@@ -17,7 +17,7 @@ class PeopleController extends Controller
         $viewer = $request->user();
         $followingIds = $viewer->following()->pluck('users.id');
         $people = $term === ''
-            ? $recommendations->for($viewer)
+            ? $recommendations->for($viewer, 8)
             : $search->query($viewer, $term)->whereKeyNot($viewer->id)
                 ->paginate(16, ['id', 'first_name', 'last_name', 'username', 'avatar_path'])->withQueryString();
 

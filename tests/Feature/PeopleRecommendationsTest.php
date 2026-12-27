@@ -34,6 +34,7 @@ class PeopleRecommendationsTest extends TestCase
             $fallbackOne->id,
             $fallbackTwo->id,
         ], $suggestions->pluck('id')->all());
+        $this->assertSame(5, app(PeopleRecommendations::class)->for($viewer, 8)->count());
         $this->assertSame(2, $suggestions->first()->mutual_followers_count);
         $this->assertTrue($suggestions->first()->relationLoaded('followers'));
         $this->assertSame(['id', 'first_name', 'last_name'], array_keys($suggestions->first()->followers->first()->getAttributes()));
@@ -79,6 +80,10 @@ class PeopleRecommendationsTest extends TestCase
         $this->actingAs($viewer)->get(route('home'))
             ->assertOk()
             ->assertSee('data-suggested-people', false)
+            ->assertSee('data-people-track', false)
+            ->assertSee('data-people-prev', false)
+            ->assertSee('data-people-next', false)
+            ->assertSee('class="suggested-person"', false)
             ->assertSee($suggested->full_name)
             ->assertSee('@'.$suggested->username)
             ->assertSee(route('people.index'), false)
@@ -92,6 +97,28 @@ class PeopleRecommendationsTest extends TestCase
 
         $this->actingAs(User::factory()->vendor()->create())->get(route('home'))
             ->assertOk()->assertDontSee('data-suggested-people', false);
+    }
+
+    public function test_directory_uses_the_same_cards_and_all_eight_recommendations(): void
+    {
+        $this->withoutVite();
+        $viewer = $this->person();
+        $friend = $this->person();
+        $candidate = $this->person(['first_name' => 'Nasser', 'last_name' => 'Khatib', 'username' => 'demo_user_053', 'avatar_path' => null, 'wishlist_visibility' => 'public']);
+        $viewer->following()->attach($friend->id);
+        $friend->following()->attach($candidate->id);
+        foreach (range(1, 7) as $index) {
+            $this->person();
+        }
+        $this->actingAs($viewer)->withSession(['locale' => 'en'])->get(route('people.index'))
+            ->assertOk()
+            ->assertViewHas('people', fn ($people) => $people->count() === 8)
+            ->assertSee('class="suggested-person"', false)
+            ->assertSee('images/home-v2/people/demo_user_053.webp', false)
+            ->assertSee('1 mutual connection');
+        $this->get(route('people.index', ['q' => 'Nasser Khatib']))
+            ->assertOk()
+            ->assertSee('images/home-v2/people/demo_user_053.webp', false);
     }
 
     public function test_empty_recommendations_show_only_the_compact_people_search_entry(): void

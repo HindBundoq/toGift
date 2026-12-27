@@ -1,95 +1,44 @@
-@php($user = auth()->user())
-<section class="home-section container container-wide account-feed home-personal-activity" id="my-activity" aria-labelledby="account-home-title">
-    <div class="account-section-head">
-        <div>
-            <h2 class="section-title mb-1" id="account-home-title">{{ __('My activity') }}</h2>
-            <p class="text-secondary mb-0">{{ __('Hi :name!', ['name' => $user->first_name]) }} · {{ __('Friends you follow') }}: {{ $friendCount }}</p>
+@if($groupGifts->isNotEmpty())
+    <section class="home-v2-inner home-personal-section" aria-labelledby="gt-title">
+        <div class="home-v2-heading">
+            <h2 id="gt-title">{{ __('Gift together') }}</h2>
         </div>
-        <a href="{{ route('people.index') }}" class="btn account-btn account-btn--green">
-            <i class="bi bi-people" aria-hidden="true"></i> {{ __('Find friends') }}
-        </a>
-    </div>
-
-    @unless($user->canReceiveGifts())
-        <section class="account-delivery" aria-labelledby="delivery-title">
-            <span class="account-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
-            <div class="account-delivery__text">
-                <h2 id="delivery-title">{{ __('Add delivery details') }}</h2>
-                <p>{{ __('Add your delivery details so friends can send you gifts. Your address stays private.') }}</p>
-            </div>
-            <a href="{{ route('profile.edit') }}" class="btn account-btn account-btn--green">{{ __('Add details') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        </section>
-    @endunless
-
-    <div class="account-feed__columns account-feed__columns--single">
-        <div class="account-feed__main">
-            @if($groupGifts->isNotEmpty())
-                <section class="account-panel mb-4" aria-labelledby="gt-title">
-                    <h2 class="account-heading" id="gt-title"><i class="bi bi-people-fill" aria-hidden="true"></i> {{ __('Gifts your friends are wrapping together') }}</h2>
-                    <div class="row g-3">
-                        @foreach($groupGifts as $g)
-                            <div class="col-md-6">
-                                <a href="{{ route('group-gifts.show', $g) }}" class="account-minicard">
-                                    <span class="account-minicard__image"><x-product-image :product="$g->wishlistItem->product" alt="" class="w-100 h-100 object-fit-cover" /></span>
-                                    <span class="account-minicard__body">
-                                        <span class="fw-semibold d-block">{{ __($g->wishlistItem->product->name) }}</span>
-                                        <span class="small text-secondary d-block mb-2">{{ __('For :name', ['name' => $g->wishlistItem->user->first_name]) }} · {{ __('Ends :time', ['time' => $g->deadline_at->locale(app()->getLocale())->diffForHumans()]) }}</span>
-                                        <span class="progress-gift d-block"><span style="width:{{ $g->progressPercent() }}%"></span></span>
-                                    </span>
-                                </a>
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
-            @endif
-
-            <section class="account-panel" aria-labelledby="wishes-title">
-                <h2 class="account-heading" id="wishes-title"><i class="bi bi-heart" aria-hidden="true"></i>{{ __("New on your friends' wishlists") }}</h2>
-                @if($wishes->isEmpty())
-                    <x-empty class="account-empty" icon="people"
-                             :title="$friendCount ? __('No new wishes yet') : __('Follow friends to see their wishes')"
-                             :text="$friendCount ? __('Your friends’ new wishes will appear here.') : __('Find your friends or share your profile so they can find you.')">
-                        <div class="account-actions justify-content-center">
-                            <a href="{{ route('people.index') }}" class="btn account-btn account-btn--green"><i class="bi bi-search" aria-hidden="true"></i>{{ __('Find friends') }}</a>
-                            <a href="{{ route('profiles.show', $user) }}" class="btn account-btn account-btn--outline">{{ __('View my profile link') }}</a>
-                        </div>
-                    </x-empty>
-                @else
-                    <div class="row g-3">
-                        @foreach($wishes as $item)
-                            <div class="col-sm-6 col-xl-4">
-                                <p class="small mb-2"><a href="{{ route('profiles.show', $item->user) }}" class="fw-semibold text-body text-decoration-none"><x-avatar :user="$item->user" :size="22" /> <bdi>{{ $item->user->first_name }}</bdi></a> <span class="text-secondary">{{ __('wished for') }}</span></p>
-                                @include('pages.user._wish-card', ['item' => $item, 'owner' => false])
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </section>
+        <div class="home-group-grid">
+            @foreach($groupGifts as $g)
+                <a href="{{ route('group-gifts.show', $g) }}" class="home-group-card">
+                    <span class="home-group-card__photo"><x-home-v2-product-media :product="$g->wishlistItem->product" /></span>
+                    <span class="home-group-card__body">
+                        <strong>{{ __($g->wishlistItem->product->name) }}</strong>
+                        <span class="home-personal-muted">{{ __('For :name', ['name' => $g->wishlistItem->user->full_name]) }} · {{ __('Ends :time', ['time' => $g->deadline_at->locale(app()->getLocale())->diffForHumans()]) }}</span>
+                        <span class="progress-gift" role="progressbar" aria-label="{{ __('Group gift progress') }}" aria-valuenow="{{ $g->progressPercent() }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ $g->progressPercent() }}%"></span></span>
+                        <span class="home-personal-muted">{{ __(':percent% collected', ['percent' => $g->progressPercent()]) }}</span>
+                    </span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            @endforeach
         </div>
-
-
-    </div>
-
-    <section class="account-suggestions" @if($showGiftIdeas ?? true) aria-labelledby="suggestions-title" @else aria-label="{{ __('Ask for a personal suggestion') }}" @endif>
-        @if($showGiftIdeas ?? true)
-        <div class="account-section-head">
-            <h2 class="account-heading mb-0" id="suggestions-title">{{ __('Gift ideas for you') }}</h2>
-            <a href="{{ route('products.index') }}" class="account-text-link">{{ __('View all gifts') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        </div>
-        @if($suggestions->isNotEmpty())
-            <div class="row g-3 g-lg-4">
-                @foreach($suggestions as $p)
-                    <div class="col-6 col-lg-3"><x-gift-card :product="$p" :show-wish="false" /></div>
-                @endforeach
-            </div>
-        @else
-            <x-empty class="account-empty" :title="__('Gifts are on their way')" :text="__('Check back soon.')" />
-        @endif
-        @endif
-        <a href="{{ route('chat.index') }}" class="account-assistant-link">
-            <span class="account-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
-            <span class="fw-semibold">{{ __('Ask for a personal suggestion') }}</span>
-            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-        </a>
     </section>
+@endif
+
+<section class="home-v2-inner home-personal-section" aria-labelledby="wishes-title">
+    <div class="home-v2-heading">
+        <h2 id="wishes-title">{{ __("Friends' new wishes") }}</h2>
+    </div>
+    @if($wishes->isEmpty())
+        <div class="home-personal-notice">
+            <i class="bi bi-heart" aria-hidden="true"></i>
+            <div>
+                <p>{{ $friendCount ? __('No new wishes yet') : __('Follow friends to see their wishes') }}</p>
+            </div>
+            @if(!$friendCount)
+                <a href="{{ route('people.index') }}" class="btn btn-outline-primary">{{ __('Find people') }}</a>
+            @endif
+        </div>
+    @else
+        <div class="home-wishes-grid">
+            @foreach($wishes as $item)
+                @include('pages.user._wish-card', ['item' => $item, 'owner' => false, 'homePreview' => true])
+            @endforeach
+        </div>
+    @endif
 </section>

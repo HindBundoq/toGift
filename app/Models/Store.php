@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Store extends Model
 {
@@ -35,6 +36,18 @@ class Store extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function approvedReviews(): HasManyThrough
+    {
+        return $this->hasManyThrough(Review::class, Product::class)
+            ->where('reviews.moderation_status', 'approved');
+    }
+
+    public function scopeWithPublicRating(Builder $query): Builder
+    {
+        return $query->withAvg('approvedReviews as store_rating', 'rating')
+            ->withCount('approvedReviews as store_review_count');
     }
 
     public function payments(): HasMany

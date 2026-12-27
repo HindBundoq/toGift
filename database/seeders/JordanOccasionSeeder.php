@@ -32,29 +32,8 @@ class JordanOccasionSeeder extends Seeder
             ]);
         }
 
-        // Movable dates must be confirmed and entered by an administrator each year.
-        $movable = [
-            'Ramadan' => 'ramadan',
-            'Islamic New Year' => 'islamic-new-year',
-            'Prophet\'s Birthday (Mawlid)' => 'mawlid',
-            'Isra and Mi\'raj' => 'isra-and-miraj',
-            'Easter' => 'easter',
-            'Palm Sunday' => 'palm-sunday',
-            'Orthodox Easter' => 'orthodox-easter',
-            'Orthodox Christmas' => 'orthodox-christmas',
-            'Eid al-Fitr' => 'eid-al-fitr',
-            'Eid al-Adha' => 'eid-al-adha',
-        ];
-
-        foreach ($movable as $name => $slug) {
-            Occasion::firstOrCreate(['slug' => $slug], [
-                'name' => $name,
-                'is_personal' => false,
-                'is_recurring' => false,
-                'date' => null,
-                'is_active' => true,
-            ]);
-        }
+        // Undated public occasions cannot be inserted. The MVP seeder supplies
+        // dated Ramadan and Eid entries; other movable occasions remain archived.
 
         // Life events and thoughtful gifts, not tied to a national calendar.
         $personal = [

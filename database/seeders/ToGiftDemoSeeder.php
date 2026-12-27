@@ -85,6 +85,8 @@ class ToGiftDemoSeeder extends Seeder
             $this->seedOrdersPaymentsAndReviews();
             $this->seedGroupGifts();
             $this->seedMessagesPlansAiAndNotifications();
+            app(MvpCategorySeeder::class)->run();
+            app(MvpOccasionSeeder::class)->run();
         }, 3);
     }
 
@@ -107,7 +109,7 @@ class ToGiftDemoSeeder extends Seeder
             ["Valentine's Day", 'valentines-day', '2000-02-14', true], ['Christmas', 'christmas', '2000-12-25', true],
             ['New Year', 'new-year', '2000-01-01', true], ['International Women\'s Day', 'womens-day', '2000-03-08', true],
             ['Jordan Independence Day', 'independence-day', '2000-05-25', true],
-            // Ramadan, Isra/Mi'raj, Western Easter and Palm Sunday stay blocked until their Jordan dates are authoritative.
+            // The MVP seeder supplies a provisional Ramadan date if none is configured.
             ['Eid al-Fitr', 'eid-al-fitr', '2027-03-09', false],
             ['Eid al-Adha', 'eid-al-adha', '2027-05-15', false], ['Islamic New Year', 'islamic-new-year', '2027-06-06', false],
             ['Prophet\'s Birthday (Mawlid)', 'mawlid', '2027-08-14', false],

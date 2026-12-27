@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('Discover gifts')">
-    <div class="container container-wide discover-page" data-compare-catalog>
+    <div class="container container-wide discover-page">
         <header class="discover-page__header">
             <h1 id="discover-title">{{ __('Discover gifts') }}</h1>
         </header>
@@ -19,6 +19,7 @@
                     <div class="offcanvas-body">
                         <form id="discover-filters" method="GET" action="{{ route('products.index') }}">
                             @if(!empty($filters['q']))<input type="hidden" name="q" value="{{ $filters['q'] }}">@endif
+                            @if(isset($filters['min']))<input type="hidden" name="min" value="{{ $filters['min'] }}">@endif
                             @if(!empty($filters['store']))<input type="hidden" name="store" value="{{ $filters['store'] }}">@endif
                             @if($errors->any())
                                 <div class="alert alert-danger" role="alert">
@@ -30,27 +31,28 @@
                                     <h2 id="discover-filter-title-desktop">{{ __('Filters') }}</h2>
                                 </div>
 
-                                <details class="discover-filter-group" open>
-                                    <summary>{{ __('Occasion') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-                                    <label class="visually-hidden" for="discover-occasion">{{ __('Occasion') }}</label>
+                                <div class="discover-filter-group">
+                                    <label class="fw-semibold" for="discover-occasion">{{ __('Occasion') }}</label>
                                     <select name="occasion" id="discover-occasion" class="form-select">
                                         <option value="">{{ __('Any occasion') }}</option>
+                                        @if(!empty($filters['occasion']) && !$occasions->contains('slug', $filters['occasion']) && !empty($selectedPersonalOccasion))
+                                            <option value="{{ $selectedPersonalOccasion->slug }}" selected>{{ __($selectedPersonalOccasion->name) }}</option>
+                                        @endif
                                         @foreach($occasions as $occasion)
                                             <option value="{{ $occasion->slug }}" @selected(($filters['occasion'] ?? '') === $occasion->slug)>{{ __($occasion->name) }}</option>
                                         @endforeach
                                     </select>
-                                </details>
+                                </div>
 
-                                <details class="discover-filter-group" @if(!empty($filters['category'])) open @endif>
-                                    <summary>{{ __('Category') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-                                    <label class="visually-hidden" for="discover-category">{{ __('Category') }}</label>
+                                <div class="discover-filter-group">
+                                    <label class="fw-semibold" for="discover-category">{{ __('Category') }}</label>
                                     <select name="category" id="discover-category" class="form-select">
                                         <option value="">{{ __('All gifts') }}</option>
                                         @foreach($categories as $category)
                                             <option value="{{ $category->slug }}" @selected(($filters['category'] ?? '') === $category->slug)>{{ __($category->name) }}</option>
                                         @endforeach
                                     </select>
-                                </details>
+                                </div>
 
                                 <details class="discover-filter-group" @if(isset($filters['max'])) open @endif>
                                     <summary class="discover-budget__heading">
@@ -137,15 +139,5 @@
                 @endif
             </section>
         </div>
-        <form class="compare-tray" data-compare-tray action="{{ route('gift-comparison.index') }}" method="GET" hidden>
-            <div>
-                <strong role="status">{{ __('Selected gifts') }}: <span data-compare-count>0</span> / 3</strong>
-                <div class="compare-tray__items" data-compare-items></div>
-            </div>
-            <div class="compare-tray__actions">
-                <button type="button" class="btn discover-clear" data-compare-clear>{{ __('Clear all') }}</button>
-                <button type="submit" class="btn discover-apply" disabled>{{ __('Compare gifts') }}</button>
-            </div>
-        </form>
     </div>
 </x-layouts.app>

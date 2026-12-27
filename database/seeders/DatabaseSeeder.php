@@ -13,5 +13,8 @@ class DatabaseSeeder extends Seeder
         if (! app()->isProduction()) {
             $this->call(DemoSeeder::class);
         }
+
+        $this->call(MvpCategorySeeder::class);
+        $this->call(MvpOccasionSeeder::class);
     }
 }

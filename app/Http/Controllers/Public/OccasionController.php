@@ -14,9 +14,8 @@ class OccasionController extends Controller
     public function index(Request $request): View
     {
         $seasons = config('occasions.featured');
-        $occasions = Occasion::active()->withCount(['products' => fn ($q) => $q->available()])->get();
+        $occasions = Occasion::active()->public()->whereIn('slug', $seasons)->get();
         $public = $occasions->where('is_personal', false)
-            ->whereNotIn('slug', ['christmas-eve', 'fathers-day', 'womens-day', 'labour-day'])
             ->sortBy('name')
             ->sortBy(function (Occasion $occasion) use ($seasons) {
                 $priority = array_search($occasion->slug, $seasons, true);
@@ -43,7 +42,7 @@ class OccasionController extends Controller
             $matchingProducts = fn ($query) => $query->available()
                 ->whereHas('occasions', fn ($occasion) => $occasion->whereKey($selected->id));
 
-            $stores = Store::selling()->whereHas('products', $matchingProducts)
+            $stores = Store::selling()->withPublicRating()->whereHas('products', $matchingProducts)
                 ->withCount(['products' => $matchingProducts])
                 ->orderByDesc('products_count')->take(4)->get();
         }
@@ -55,15 +54,13 @@ class OccasionController extends Controller
 
         return view('pages.public.occasions', [
             'public' => $public,
-            'personal' => $occasions->where('is_personal', true),
-            'highlight' => $highlight,
             'selected' => $selected,
             'gifts' => $gifts,
             'stores' => $stores,
             'latest' => $latest,
-            'daysUntil' => $highlight?->nextDate()
-                ? (int) now()->startOfDay()->diffInDays($highlight->nextDate())
-                : null,
+            'wishedIds' => $request->user()?->isPersonal()
+                ? $request->user()->wishlistItems()->active()->whereIn('product_id', $gifts->concat($latest)->pluck('id'))->pluck('product_id')->all()
+                : [],
         ]);
     }
 }

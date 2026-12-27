@@ -195,10 +195,113 @@
 .home-v2--personal .wishly-hero__description { margin-bottom: 1.15rem; }
 .home-v2--personal .wishly-hero .btn { min-height: 2.65rem; font-size: 1rem; }
 .home-v2--personal .wishly-hero__scroll { bottom: .6rem; width: 2rem; height: 2rem; }
-.home-upcoming { padding-block: clamp(1.5rem, 3vw, 2.5rem) 0; }
-.home-upcoming__grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; }
-.home-upcoming__grid .account-upcoming__row { background: var(--wl-surface); border: 1px solid var(--wl-border); border-radius: 16px; padding: .8rem; margin: 0; }
-.home-v2--personal .account-feed__columns--single { grid-template-columns: minmax(0,1fr); }
 [dir="rtl"] .home-v2 h2, [dir="rtl"] .home-v2 h3, [dir="rtl"] .home-v2--personal .wishly-hero h1 { letter-spacing: normal; }
-@media (max-width: 991.98px) { .home-upcoming__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 575.98px) { .home-v2--personal .wishly-hero { min-height: 65svh; padding-block: 5.5rem 3.5rem; } .home-upcoming__grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 575.98px) { .home-v2--personal .wishly-hero { min-height: 65svh; padding-block: 5.5rem 3.5rem; } }
+
+/* Personal home: discovery previews, not the full catalogue or profile page. */
+.home-personal {
+    padding-block: 1.25rem 2.75rem;
+    --personal-gap: clamp(1.3rem, 3vw, 2.6rem);
+}
+.home-personal-section, .home-personal .suggested-people { padding-block: var(--personal-gap); }
+.home-personal .home-v2-heading { margin-bottom: 1rem; align-items: center; }
+.home-personal .home-v2-heading h2 {
+    font-size: clamp(1.4rem, 2.1vw, 1.9rem);
+    color: var(--wl-cherry-dark);
+    line-height: 1.25;
+}
+.home-personal .home-v2-link { font-size: .9rem; }
+.home-personal-muted { color: var(--wl-ink-muted); font-size: .83rem; line-height: 1.45; }
+.home-personal-notice {
+    display: flex; align-items: center; flex-wrap: wrap; gap: .8rem;
+    padding: 1rem; border: 1px solid var(--home-line); border-radius: 16px; background: var(--wl-surface);
+}
+.home-personal-notice > i { font-size: 1.3rem; color: var(--wl-cherry); }
+.home-personal-notice > div { flex: 1 1 12rem; min-width: 0; }
+.home-personal-notice h2 { font-size: 1rem; margin: 0 0 .25rem; }
+.home-personal-notice p { margin: 0; color: var(--wl-ink-muted); font-size: .9rem; }
+.home-upcoming__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .8rem; }
+.home-upcoming__grid .account-upcoming__row {
+    color: var(--wl-ink); background: var(--wl-surface); border: 1px solid var(--home-line);
+    border-radius: 16px; padding: .85rem; margin: 0; min-width: 0;
+}
+.home-upcoming__grid .account-upcoming__row:hover { border-color: var(--wl-cherry); color: var(--wl-cherry-dark); }
+.home-upcoming__grid .flex-grow-1 { min-width: 0; overflow-wrap: anywhere; }
+
+.home-group-grid, .home-wishes-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .85rem; align-items: stretch; }
+.home-group-grid:has(> :only-child) { grid-template-columns: minmax(0,1fr); }
+.home-group-card {
+    display: flex; align-items: center; gap: 1rem; min-width: 0;
+    padding: .85rem; border: 1px solid var(--home-line); background: var(--wl-surface); border-radius: 16px; color: var(--wl-ink);
+}
+.home-group-card:hover { color: var(--wl-cherry-dark); border-color: var(--wl-cherry); }
+.home-group-card__photo { display: block; width: 5.25rem; aspect-ratio: 1; overflow: hidden; border-radius: 12px; flex-shrink: 0; }
+.home-group-card__photo img { width: 100%; height: 100%; object-fit: cover; }
+.home-group-card__body { display: grid; gap: .25rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.home-group-card__body .progress-gift { height: 6px; width: 100%; max-width: 340px; }
+.home-group-card > i { color: var(--wl-cherry); }
+
+.home-personal .home-wish-card {
+    display: grid; grid-template-columns: minmax(76px, 28%) minmax(0,1fr); gap: .85rem;
+    height: auto; min-width: 0; padding: .85rem; align-content: start; align-items: start;
+    border-radius: 16px; border-color: var(--home-line);
+}
+.home-personal .home-wish-card:hover { transform: none; box-shadow: none; }
+.home-wish-card .gift-card__media { aspect-ratio: 1; width: 100%; border-radius: 12px; }
+.home-wish-card .gift-card__media img { display: block; }
+.home-wish-card .gift-card__body { min-width: 0; padding: 0; gap: .25rem; overflow-wrap: anywhere; }
+.home-wish-card .gift-card__title { font-size: 1rem; }
+.home-wish-card .gift-card__title::after { content: none; }
+.home-wish-card .gift-card__title:hover { color: var(--wl-cherry); }
+.home-wish-card .gift-card__price { padding-top: .15rem; margin-top: 0; }
+.home-wish-card__person { display: inline-flex; gap: .35rem; width: fit-content; align-items: center; color: var(--wl-ink-muted); font-size: .8rem; font-weight: 600; }
+.home-wish-card__person:hover { color: var(--wl-cherry); }
+.home-wish-card .btn { font-size: .78rem; padding: .35rem .65rem; border-radius: 999px; box-shadow: none; }
+.home-wish-card .gift-card__tag { left: auto; inset-inline-start: .25rem; top: .25rem; max-width: calc(100% - .5rem); white-space: normal; padding: .2rem .35rem; font-size: .64rem; }
+.home-wish-card .wish-state { font-size: .72rem; text-align: center; }
+
+/* Framed, horizontally scrollable people recommendations. */
+.home-people-panel {
+    padding: clamp(.9rem, 2vw, 1.5rem); background: var(--wl-surface);
+    border: 1px solid var(--home-line); border-radius: 20px;
+}
+.home-people-panel .home-v2-heading { flex-wrap: wrap; gap: .75rem; }
+.home-people-controls, .home-people-arrows { display: flex; align-items: center; gap: .75rem; }
+.home-people-controls { margin-inline-start: auto; }
+.home-people-arrows[hidden] { display: none; }
+.home-people-arrows button {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    background: var(--wl-bg); color: var(--wl-cherry-dark); border: 1px solid var(--home-line);
+    border-radius: 50%; transition: background .15s, border-color .15s;
+}
+.home-people-arrows button:not(:disabled):hover { background: var(--wl-blush); border-color: var(--wl-cherry); }
+.home-people-arrows button:disabled { opacity: .35; }
+[dir="rtl"] .home-people-arrows i { transform: scaleX(-1); }
+.home-personal .suggested-people__track {
+    display: grid; grid-template-columns: none; grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 3rem) / 4); gap: 1rem;
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-inline: contain;
+    scrollbar-width: thin; scrollbar-color: var(--wl-cherry-soft) transparent;
+    padding: .25rem .25rem .6rem;
+}
+.home-personal .suggested-people__track:focus-visible { outline: 2px solid var(--wl-cherry); outline-offset: 2px; }
+.home-personal-picks { border-top: 1px solid var(--home-line); }
+.home-personal-picks__grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; }
+.home-personal-pick { border: 0; border-radius: 0; background: transparent; height: 100%; }
+.home-personal-pick:hover { box-shadow: none; transform: none; }
+.home-personal-pick .gift-card__media { border-radius: 16px; aspect-ratio: 1; }
+.home-personal-pick .gift-card__media img { display: block; }
+.home-personal-pick .gift-card__body { padding: .75rem .1rem .15rem; }
+.home-personal-pick .gift-card__title { font-size: .95rem; overflow-wrap: anywhere; }
+.home-personal-pick .gift-card__price { margin-top: .25rem; }
+.home-personal-pick .gift-card__wish { top: .5rem; right: auto; inset-inline-end: .5rem; }
+@media (max-width: 900px) {
+    .home-personal .suggested-people__track { grid-auto-columns: calc((100% - 2rem) / 3); }
+    .home-group-grid, .home-wishes-grid { grid-template-columns: minmax(0,1fr); }
+    .home-personal-picks__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 575.98px) {
+    .home-personal .suggested-people__track { grid-auto-columns: calc((100% - .75rem) / 2); gap: .75rem; }
+    .home-people-controls { margin-inline-start: 0; width: 100%; justify-content: space-between; }
+    .home-personal .home-wish-card { padding: .65rem; gap: .65rem; }
+}

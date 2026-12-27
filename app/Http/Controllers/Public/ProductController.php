@@ -34,7 +34,7 @@ class ProductController extends Controller
                 ->orWhere('description', 'like', "%{$term}%")
                 ->orWhereHas('store', fn ($store) => $store->where('name', 'like', "%{$term}%"))))
             ->when($filters['category'] ?? null, fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
-            ->when($filters['occasion'] ?? null, fn ($q, $slug) => $q->whereHas('occasions', fn ($o) => $o->where('slug', $slug)))
+            ->when($filters['occasion'] ?? null, fn ($q, $slug) => $q->whereHas('occasions', fn ($o) => $o->active()->where('slug', $slug)->where(fn ($q) => $q->personal()->orWhereIn('slug', config('occasions.featured')))))
             ->when($filters['store'] ?? null, fn ($q, $slug) => $q->whereHas('store', fn ($s) => $s->where('slug', $slug)))
             ->when(isset($filters['min']), fn ($q) => $q->where('price', '>=', $filters['min']))
             ->when(isset($filters['max']), fn ($q) => $q->where('price', '<=', $filters['max']))
@@ -54,7 +54,10 @@ class ProductController extends Controller
             'filters' => $filters,
             'priceCeiling' => $priceCeiling,
             'categories' => Category::active()->orderBy('name')->get(),
-            'occasions' => Occasion::active()->orderBy('name')->get(),
+            'occasions' => Occasion::active()->public()->whereIn('slug', config('occasions.featured'))
+                ->get()->sortBy(fn ($occasion) => array_search($occasion->slug, config('occasions.featured'), true))->values(),
+            'selectedPersonalOccasion' => !empty($filters['occasion'])
+                ? Occasion::active()->personal()->where('slug', $filters['occasion'])->first() : null,
             'stores' => Store::selling()->orderBy('name')->get(),
         ]);
     }

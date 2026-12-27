@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Store;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,26 +16,32 @@ class StoreController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
             'governorate' => ['nullable', Rule::in(config('wishly.governorates'))],
+            'category' => ['nullable', 'string', 'max:80', Rule::exists('categories', 'slug')->where('is_active', true)],
         ]);
 
-        $stores = Store::selling()
+        $stores = Store::selling()->withPublicRating()
             ->withCount(['products' => fn ($query) => $query->available()])
             ->when($filters['q'] ?? null, fn ($query, $term) => $query->where(fn ($search) => $search
                 ->where('name', 'like', "%{$term}%")
                 ->orWhere('description', 'like', "%{$term}%")))
             ->when($filters['governorate'] ?? null, fn ($query, $governorate) => $query->where('governorate', $governorate))
-            ->orderBy('name')->paginate(12)->withQueryString();
+            ->when($filters['category'] ?? null, fn ($query, $slug) => $query->whereHas('products', fn ($products) => $products->available()
+                ->whereHas('category', fn ($category) => $category->where('slug', $slug))))
+            ->orderBy('name')->orderBy('id')->paginate(12)->withQueryString();
 
         return view('pages.public.stores.index', [
             'stores' => $stores,
             'filters' => $filters,
-            'governorates' => config('wishly.governorates'),
+            'categories' => Category::active()->orderBy('name')->get(),
         ]);
     }
 
     public function show(Request $request, Store $store): View
     {
         abort_unless($store->isApproved(), 404);
+
+        $store->loadAvg('approvedReviews as profile_rating', 'rating')
+            ->loadCount('approvedReviews as profile_review_count');
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],

@@ -13,7 +13,6 @@ Route::post('/locale', [\App\Http\Controllers\LocaleController::class, 'update']
 Route::get('/search', [Public\SearchController::class, 'index'])->middleware('throttle:60,1')->name('search.index');
 Route::get('/', [Public\HomeController::class, 'index'])->name('home');
 Route::get('/discover', [Public\ProductController::class, 'index'])->name('products.index');
-Route::get('/gift-comparison', Public\GiftComparisonController::class)->middleware('throttle:60,1')->name('gift-comparison.index');
 Route::get('/gift-finder', Public\GiftFinderController::class)->middleware('throttle:60,1')->name('gift-finder.index');
 Route::get('/gifts/{product}', [Public\ProductController::class, 'show'])->name('products.show');
 Route::get('/occasions', [Public\OccasionController::class, 'index'])->name('occasions.index');

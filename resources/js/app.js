@@ -1,5 +1,4 @@
 import * as bootstrap from 'bootstrap';
-import { initGiftComparison } from './modules/gift-comparison';
 import { initOccasionSearch, initMyOccasionPicker } from './modules/occasions';
 import { initStorefrontSnow } from './modules/storefront-snow';
 import { initGiftAssistant } from './modules/gift-assistant';
@@ -15,6 +14,7 @@ import { initToasts, initConfirmations } from './modules/feedback';
 import { initFeedbackForm } from './modules/feedback-form';
 import { initMessaging } from './modules/messaging';
 import { initNotifications } from './modules/notifications';
+import { initOccasionCarousel } from './modules/occasion-carousel';
 import { initOccasionMedia } from './modules/occasion-media';
 
 window.bootstrap = bootstrap;
@@ -25,7 +25,6 @@ if (!reduceMotion) document.documentElement.classList.add('js-motion');
 document.addEventListener('DOMContentLoaded', () => {
     initStorefrontSnow();
     initGlobalSearch();
-    initGiftComparison();
     initDiscoverBudget();
     initSuggestedPeople();
     initGiftAssistant();
@@ -46,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initMessaging();
     initNotifications();
     initOccasionMedia();
+    initOccasionCarousel();
 });
 
 function initHeroVideo() {
