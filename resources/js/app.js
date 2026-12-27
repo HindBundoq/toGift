@@ -1,4 +1,5 @@
 import * as bootstrap from 'bootstrap';
+import { initGiftComparison } from './modules/gift-comparison';
 import { initOccasionSearch, initMyOccasionPicker } from './modules/occasions';
 import { initStorefrontSnow } from './modules/storefront-snow';
 import { initGiftAssistant } from './modules/gift-assistant';
@@ -24,6 +25,7 @@ if (!reduceMotion) document.documentElement.classList.add('js-motion');
 document.addEventListener('DOMContentLoaded', () => {
     initStorefrontSnow();
     initGlobalSearch();
+    initGiftComparison();
     initSuggestedPeople();
     initGiftAssistant();
     initWishAssistantWidget();

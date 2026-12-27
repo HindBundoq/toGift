@@ -1,23 +1,8 @@
 <x-layouts.app :title="__('Discover gifts')">
-    <div class="container container-wide discover-page">
+    <div class="container container-wide discover-page" data-compare-catalog>
         <header class="discover-page__header">
             <h1 id="discover-title">{{ __('Discover gifts') }}</h1>
-            <div class="discover-page__actions">
-                <a href="{{ route('gift-finder.index') }}" class="btn discover-action"><i class="bi bi-stars" aria-hidden="true"></i> {{ __('Gift Finder') }}</a>
-                <a href="{{ route('gift-comparison.index') }}" class="btn discover-action"><i class="bi bi-columns-gap" aria-hidden="true"></i> {{ __('Compare gifts') }}</a>
-            </div>
         </header>
-
-        <form class="discover-search" method="GET" action="{{ route('products.index') }}" role="search">
-            <label class="visually-hidden" for="discover-q">{{ __('Search gifts') }}</label>
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <input id="discover-q" name="q" type="search" dir="auto" maxlength="80"
-                   value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('Search a gift or store') }}">
-            @foreach(['category', 'occasion', 'store', 'min', 'max', 'sort'] as $key)
-                @if(!empty($filters[$key]))<input type="hidden" name="{{ $key }}" value="{{ $filters[$key] }}">@endif
-            @endforeach
-            <button type="submit" class="btn">{{ __('Search') }}</button>
-        </form>
 
         <div class="discover-catalog">
             <aside class="discover-catalog__filters" aria-label="{{ __('Filters') }}">
@@ -43,7 +28,6 @@
                             <div class="discover-filter-panel">
                                 <div class="discover-filter-panel__heading">
                                     <h2 id="discover-filter-title-desktop">{{ __('Filters') }}</h2>
-                                    <a href="{{ route('products.index') }}">{{ __('Clear all') }}</a>
                                 </div>
 
                                 <details class="discover-filter-group" open>
@@ -166,5 +150,15 @@
                 @endif
             </section>
         </div>
+        <form class="compare-tray" data-compare-tray action="{{ route('gift-comparison.index') }}" method="GET" hidden>
+            <div>
+                <strong role="status">{{ __('Selected gifts') }}: <span data-compare-count>0</span> / 3</strong>
+                <div class="compare-tray__items" data-compare-items></div>
+            </div>
+            <div class="compare-tray__actions">
+                <button type="button" class="btn discover-clear" data-compare-clear>{{ __('Clear all') }}</button>
+                <button type="submit" class="btn discover-apply" disabled>{{ __('Compare gifts') }}</button>
+            </div>
+        </form>
     </div>
 </x-layouts.app>

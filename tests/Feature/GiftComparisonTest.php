@@ -24,11 +24,18 @@ class GiftComparisonTest extends TestCase
 
     public function test_comparison_rejects_excess_and_duplicate_ids(): void
     {
-        $this->from(route('gift-comparison.index'))->get(route('gift-comparison.index', ['products' => [1, 2, 3, 4, 5]]))
+        $this->from(route('gift-comparison.index'))->get(route('gift-comparison.index', ['products' => [1, 2, 3, 4]]))
             ->assertRedirect(route('gift-comparison.index'))->assertSessionHasErrors('products');
         $this->from(route('gift-comparison.index'))->get(route('gift-comparison.index', ['products' => [1, 1]]))
             ->assertRedirect(route('gift-comparison.index'))->assertSessionHasErrors('products.0');
     }
+    public function test_comparison_rejects_a_single_product(): void
+    {
+        $this->from(route('products.index'))
+            ->get(route('gift-comparison.index', ['products' => [1]]))
+            ->assertRedirect(route('products.index'))->assertSessionHasErrors('products');
+    }
+
     public function test_comparison_rejects_malformed_product_ids(): void
     {
         $this->from(route('gift-comparison.index'))
