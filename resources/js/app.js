@@ -140,12 +140,12 @@ function initDiscoverBudget() {
     const budget = document.querySelector('[data-budget-slider]');
     if (!budget) return;
     const input = budget.querySelector('input');
-    const output = budget.querySelector('output');
+    const output = budget.closest('details').querySelector('[data-budget-value]');
     function render() {
         const value = Number(input.value);
         const percent = value / Number(input.max) * 100;
         budget.style.setProperty('--budget-progress', percent + '%');
-        output.textContent = Number(value.toFixed(3)) + ' JOD';
+        output.textContent = value === Number(input.max) ? budget.dataset.anyPrice : Number(value.toFixed(3)) + ' JOD';
         input.setAttribute('aria-valuetext', output.textContent);
     }
     input.addEventListener('input', () => {

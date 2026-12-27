@@ -31,17 +31,6 @@
                                 </div>
 
                                 <details class="discover-filter-group" open>
-                                    <summary>{{ __('Category') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-                                    <label class="visually-hidden" for="discover-category">{{ __('Category') }}</label>
-                                    <select name="category" id="discover-category" class="form-select">
-                                        <option value="">{{ __('All gifts') }}</option>
-                                        @foreach($categories as $category)
-                                            <option value="{{ $category->slug }}" @selected(($filters['category'] ?? '') === $category->slug)>{{ __($category->name) }}</option>
-                                        @endforeach
-                                    </select>
-                                </details>
-
-                                <details class="discover-filter-group" @if(!empty($filters['occasion'])) open @endif>
                                     <summary>{{ __('Occasion') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
                                     <label class="visually-hidden" for="discover-occasion">{{ __('Occasion') }}</label>
                                     <select name="occasion" id="discover-occasion" class="form-select">
@@ -52,16 +41,29 @@
                                     </select>
                                 </details>
 
+                                <details class="discover-filter-group" @if(!empty($filters['category'])) open @endif>
+                                    <summary>{{ __('Category') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                                    <label class="visually-hidden" for="discover-category">{{ __('Category') }}</label>
+                                    <select name="category" id="discover-category" class="form-select">
+                                        <option value="">{{ __('All gifts') }}</option>
+                                        @foreach($categories as $category)
+                                            <option value="{{ $category->slug }}" @selected(($filters['category'] ?? '') === $category->slug)>{{ __($category->name) }}</option>
+                                        @endforeach
+                                    </select>
+                                </details>
+
                                 <details class="discover-filter-group" @if(isset($filters['max'])) open @endif>
-                                    <summary>{{ __('Price (JOD)') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-                                    <div class="discover-budget" data-budget-slider>
+                                    <summary class="discover-budget__heading">
+                                        {{ __('Price') }}
+                                        <span class="discover-budget__value" data-budget-value>{{ isset($filters['max']) ? $filters['max'].' JOD' : __('Any price') }}</span>
+                                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                    </summary>
+                                    <div class="discover-budget" data-budget-slider data-any-price="{{ __('Any price') }}">
                                         <label class="visually-hidden" for="discover-max">{{ __('Max') }} (JOD)</label>
                                         <div class="discover-budget__track">
-                                            <output for="discover-max" class="discover-budget__value" aria-hidden="true">{{ $filters['max'] ?? $priceCeiling }} JOD</output>
                                             <input id="discover-max" type="range" name="max" min="0" max="{{ $priceCeiling }}" step="any"
                                                    value="{{ $filters['max'] ?? $priceCeiling }}" aria-label="{{ __('Max') }} (JOD)">
                                         </div>
-                                        <div class="discover-budget__limits"><span>0 JOD</span><span>{{ $priceCeiling }} JOD</span></div>
                                     </div>
                                 </details>
 
