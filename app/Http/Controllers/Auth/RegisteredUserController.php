@@ -47,21 +47,37 @@ class RegisteredUserController extends Controller
     // Delivery details are optional here and can be completed later in settings.
     public function store(Request $request): RedirectResponse
     {
+        if ($request->has('full_name')) {
+            $request->validate(['full_name' => ['required', 'string', 'max:101']]);
+            $parts = preg_split('/\s+/u', trim($request->input('full_name')), 2);
+            $base = substr(\Illuminate\Support\Str::slug($parts[0], '_'), 0, 12) ?: 'gift';
+            do {
+                $username = $base.'_'.strtolower(\Illuminate\Support\Str::random(12));
+            } while (User::where('username', $username)->exists());
+            $request->merge([
+                'first_name' => mb_substr($parts[0], 0, 50),
+                'last_name' => mb_substr($parts[1] ?? '', 0, 50),
+                'username' => $username,
+                'password_confirmation' => $request->input('password'),
+            ]);
+        }
         if (is_string($request->input('username'))) {
             $request->merge(['username' => $this->normalizeUsername($request->input('username'))]);
         }
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:50'],
-            'last_name' => ['required', 'string', 'max:50'],
+            'last_name' => $request->has('full_name') ? ['present', 'nullable', 'string', 'max:50'] : ['required', 'string', 'max:50'],
             'username' => ['required', 'string', 'min:3', 'max:25', 'regex:/\A[a-z0-9_.]+\z/', 'unique:'.User::class],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::min(8), 'regex:/[A-Z]/', 'regex:/[a-z]/', 'regex:/[0-9]/', 'regex:/[^\p{L}\p{N}\s]/u'],
         ], ['username.regex' => __('Use lowercase letters, numbers, dots and underscores only.'), 'password.regex' => __('Meet all password requirements.')]);
 
+        $data['last_name'] = $data['last_name'] ?? '';
         $user = User::create($data);
 
         event(new Registered($user));
         Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
