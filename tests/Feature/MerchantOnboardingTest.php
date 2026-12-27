@@ -21,14 +21,13 @@ class MerchantOnboardingTest extends TestCase
     public function test_guests_get_the_offer_and_account_form_in_both_languages(): void
     {
         $this->withSession(['locale' => 'en'])->get('/sell')->assertOk()
-            ->assertSee('90-day free trial')->assertSee('then 10 JOD/month')
+            ->assertSee('90 days free')->assertSee('10 JOD')->assertSee('per month after trial')
             ->assertSee('name="to" value="sell"', false)
             ->assertSee(route('register', ['to' => 'sell']), false)
             ->assertSee(route('password.request'), false)
-            ->assertSee('images/partner/boutique.webp', false)
-            ->assertDontSee('Google');
+            ->assertDontSee('href="'.route('google.redirect', ['context' => 'sell', 'screen' => 'sell']).'"', false);
 
-        $this->get('/sell?lang=ar')->assertOk()->assertSee('dir="rtl"', false)->assertSee('أنشئ متجرك');
+        $this->get('/sell?lang=ar')->assertOk()->assertSee('dir="rtl"', false)->assertSee('ابدأ البيع على toGift');
     }
 
     public function test_signing_in_or_registering_from_the_partner_page_continues_to_the_application(): void
@@ -41,8 +40,8 @@ class MerchantOnboardingTest extends TestCase
 
         $this->get(route('register', ['to' => 'sell']))->assertOk();
         $this->post(route('register'), [
-            'first_name' => 'Lina', 'last_name' => 'Saleh', 'username' => 'lina.shop', 'email' => 'lina@example.com',
-            'password' => 'Secret123!', 'password_confirmation' => 'Secret123!',
+            'full_name' => 'Lina Saleh', 'email' => 'lina@example.com',
+            'password' => 'Secret123!',
         ])->assertRedirect(route('vendor.application'));
         $this->assertSame('user', User::where('email', 'lina@example.com')->value('role'));
         $this->assertDatabaseCount('stores', 0);

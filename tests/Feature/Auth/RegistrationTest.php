@@ -16,7 +16,7 @@ class RegistrationTest extends TestCase
         $this->withoutVite();
         $response = $this->get('/register');
 
-        $response->assertStatus(200)->assertSee('toGift');
+        $response->assertStatus(200)->assertSee('toGift')->assertSee('name="full_name"', false)->assertDontSee('name="username"', false)->assertDontSee('name="password_confirmation"', false);
     }
 
     public function test_new_users_can_register_without_email_verification(): void
@@ -25,10 +25,9 @@ class RegistrationTest extends TestCase
         Notification::fake();
 
         $response = $this->post('/register', [
-            'first_name' => 'Test', 'last_name' => 'User', 'username' => 'test_user',
+            'full_name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'StrongPass9!',
-            'password_confirmation' => 'StrongPass9!',
         ]);
 
         $this->assertAuthenticated();
@@ -43,31 +42,36 @@ class RegistrationTest extends TestCase
         $this->post(route('verification.send'))->assertRedirect(route('dashboard'));
         Notification::assertNotSentTo($user, VerifyEmail::class);
     }
-    public function test_username_is_normalized_and_availability_is_checked(): void
+    public function test_usernames_are_generated_and_unique(): void
     {
         Notification::fake();
-        $this->getJson(route('register.username-availability', ['username' => 'MO TARIFI']))
-            ->assertOk()->assertJson(['available' => true]);
-        $this->post('/register', [
-            'first_name' => 'Test', 'last_name' => 'User', 'username' => 'MO TARIFI',
-            'email' => 'normalize@example.com', 'password' => 'StrongPass9!',
-            'password_confirmation' => 'StrongPass9!',
-        ])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('users', ['username' => 'mo_tarifi']);
-        auth()->logout();
-        $this->getJson(route('register.username-availability', ['username' => 'MO TARIFI']))
-            ->assertOk()->assertJson(['available' => false]);
+
+        foreach (['one@example.com', 'two@example.com'] as $email) {
+            $this->post('/register', [
+                'full_name' => 'Lina Ahmad',
+                'email' => $email,
+                'password' => 'StrongPass9!',
+            ])->assertSessionHasNoErrors();
+            $user = auth()->user();
+            $this->assertMatchesRegularExpression('/^lina_ahmad_[a-z0-9]{8}$/', $user->username);
+            $this->assertSame('Lina', $user->first_name);
+            $this->assertSame('Ahmad', $user->last_name);
+            auth()->logout();
+            $this->getJson(route('register.username-availability', ['username' => $user->username]))
+                ->assertOk()->assertJson(['available' => false]);
+        }
+
+        $this->assertEquals(2, \App\Models\User::query()->distinct()->count('username'));
     }
     public function test_registration_requires_every_password_condition(): void
     {
         foreach (['Aa1!', 'lowercase9!', 'UPPERCASE9!', 'NoNumber!', 'NoSymbol9'] as $password) {
             $this->post('/register', [
-                'first_name' => 'Test', 'last_name' => 'User', 'username' => 'weak_user',
+                'full_name' => 'Test User',
                 'email' => 'weak@example.com', 'password' => $password,
-                'password_confirmation' => $password,
             ])->assertSessionHasErrors('password');
             $this->assertGuest();
-            $this->assertDatabaseMissing('users', ['username' => 'weak_user']);
+            $this->assertDatabaseMissing('users', ['email' => 'weak@example.com']);
         }
     }
 }
