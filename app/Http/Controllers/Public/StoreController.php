@@ -20,6 +20,7 @@ class StoreController extends Controller
         ]);
 
         $stores = Store::selling()->withPublicRating()
+            ->with('approvedSustainabilityClaims:id,store_id,badge')
             ->withCount(['products' => fn ($query) => $query->available()])
             ->when($filters['q'] ?? null, fn ($query, $term) => $query->where(fn ($search) => $search
                 ->where('name', 'like', "%{$term}%")

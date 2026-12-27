@@ -97,6 +97,9 @@
 .store-gallery-card__identity { display: flex; align-items: center; gap: .4rem; }
 .store-gallery-card__identity h3 { margin: 0; color: var(--wl-ink); font-size: 1.08rem; font-weight: 750; overflow-wrap: anywhere; }
 .store-gallery-card__verified { flex-shrink: 0; color: var(--wl-cherry); font-size: .9rem; }
+.store-gallery-card__badges { display: inline-flex; align-items: center; flex: 0 0 auto; gap: .2rem; }
+.store-gallery-card .store-sustainability-mark { width: 20px; height: 20px; }
+.store-gallery-card .store-sustainability-mark > i { width: 17px; height: 17px; font-size: .65rem; }
 .store-gallery-card__rating { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; color: var(--wl-ink-muted); font-size: .78rem; }
 .store-gallery-card__rating strong { color: var(--wl-ink); font-weight: 700; }
 .store-gallery-card__stars { display: inline-flex; gap: .08rem; color: #a76d1f; font-size: .78rem; }

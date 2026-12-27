@@ -36,7 +36,10 @@
         <div class="store-gallery-card__identity">
             <h3 dir="auto">{{ $store->name }}</h3>
             @if($store->isApproved())
-                <i class="bi bi-patch-check-fill store-gallery-card__verified" role="img" aria-label="{{ __('Verified') }}" title="{{ __('Verified') }}"></i>
+                <span class="store-gallery-card__badges">
+                    <i class="bi bi-patch-check-fill store-gallery-card__verified" role="img" aria-label="{{ __('Verified') }}" title="{{ __('Verified') }}"></i>
+                    <x-store-sustainability-badge :store="$store" :interactive="false" />
+                </span>
             @endif
         </div>
         @if($rating !== null && $reviewCount > 0)

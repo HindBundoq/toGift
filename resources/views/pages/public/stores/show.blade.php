@@ -37,14 +37,7 @@
                         <h1 id="store-name" dir="auto">{{ $store->name }}</h1>
                         <span class="store-profile__badges">
                             <i class="bi bi-patch-check-fill store-profile__verified" title="{{ __('Verified by toGift') }}" aria-label="{{ __('Verified by toGift') }}" role="img"></i>
-                            @if($store->approvedSustainabilityClaims->isNotEmpty())
-                                @php($badgeLabels = $store->approvedSustainabilityClaims->map(fn ($claim) => __(\App\Models\StoreSustainabilityClaim::BADGES[$claim->badge]['label']))->implode(' · '))
-                                <button type="button" class="store-profile__eco-mark" data-store-sustainability
-                                        title="{{ __('Sustainability badges') }}: {{ $badgeLabels }}"
-                                        aria-label="{{ __('Sustainability badges') }}: {{ $badgeLabels }}">
-                                    <i class="bi bi-tree-fill" aria-hidden="true"></i>
-                                </button>
-                            @endif
+                            <x-store-sustainability-badge :store="$store" />
                         </span>
                     </div>
                     <div class="store-profile__stats">

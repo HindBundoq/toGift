@@ -23,6 +23,8 @@ class StoreSustainabilityTest extends TestCase
         $this->assertSame('pending', $claim->status);
         $this->get(route('stores.show', $store))
             ->assertOk()->assertDontSee('Recyclable packaging')->assertDontSee($evidence);
+        $this->get(route('stores.index'))
+            ->assertOk()->assertDontSee('Recyclable packaging')->assertDontSee($evidence);
 
         $admin = User::factory()->admin()->create();
         $review = route('admin.stores.sustainability.update', [$store, $claim]);
@@ -33,9 +35,13 @@ class StoreSustainabilityTest extends TestCase
         ]);
         $this->get(route('stores.show', $store))
             ->assertOk()->assertSee('Recyclable packaging')->assertDontSee($evidence);
+        $this->get(route('stores.index'))
+            ->assertOk()->assertSee('Recyclable packaging')->assertDontSee($evidence);
 
         $this->patch($review, ['decision' => 'reject'])->assertRedirect();
         $this->get(route('stores.show', $store))
+            ->assertOk()->assertDontSee('Recyclable packaging');
+        $this->get(route('stores.index'))
             ->assertOk()->assertDontSee('Recyclable packaging');
     }
 

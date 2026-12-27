@@ -50,21 +50,33 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initStoreSustainabilityTooltip() {
-    const button = document.querySelector('[data-store-sustainability]');
-    if (!button) return;
+    document.querySelectorAll('[data-store-sustainability]').forEach(mark => {
+        const isButton = mark.tagName === 'BUTTON';
+        const tooltip = new bootstrap.Tooltip(mark, {
+            trigger: isButton ? 'hover focus click' : 'hover',
+            container: 'body',
+            placement: 'top',
+            customClass: 'store-sustainability-tooltip',
+        });
 
-    const tooltip = new bootstrap.Tooltip(button, {
-        trigger: 'hover focus click',
-        container: 'body',
-        placement: 'top',
-        customClass: 'store-sustainability-tooltip',
-    });
-
-    document.addEventListener('click', event => {
-        if (!button.contains(event.target)) tooltip.hide();
-    });
-    button.addEventListener('keydown', event => {
-        if (event.key === 'Escape') tooltip.hide();
+        if (isButton) {
+            document.addEventListener('click', event => {
+                if (!mark.contains(event.target)) tooltip.hide();
+            });
+            mark.addEventListener('keydown', event => {
+                if (event.key === 'Escape') tooltip.hide();
+            });
+        } else {
+            // The store card stays one link, with no nested interactive control.
+            const card = mark.closest('a');
+            card?.addEventListener('focus', () => {
+                if (card.matches(':focus-visible')) tooltip.show();
+            });
+            card?.addEventListener('blur', () => tooltip.hide());
+            card?.addEventListener('keydown', event => {
+                if (event.key === 'Escape') tooltip.hide();
+            });
+        }
     });
 }
 
