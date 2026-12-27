@@ -100,9 +100,18 @@
 .auth-google svg { width: 20px; height: 20px; flex: 0 0 20px; }
 .auth-google__divider { display: flex; align-items: center; gap: .75rem; margin: .6rem 0 .8rem; color: var(--wl-ink-muted); font-size: .78rem; line-height: 1.2; }
 .auth-google__divider::before, .auth-google__divider::after { content: ""; height: 1px; flex: 1; background: var(--wl-border); }
-.auth-password-rules { color: var(--wl-ink-muted); font-size: .75rem; margin: -.2rem 0 .65rem; }
-.auth-password-rules summary { cursor: pointer; font-weight: 500; line-height: 1.35; }
-.auth-password-rules ul { margin: .45rem 0 0; padding-inline-start: 0; }
+.auth-password-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .25rem .6rem;
+    color: var(--wl-ink-muted);
+    font-size: .75rem;
+    line-height: 1.3;
+    margin: -.15rem 0 .75rem;
+    padding: 0;
+}
+.auth-password-rules li { display: flex; align-items: baseline; gap: .35rem; min-width: 0; }
+.auth-password-rules li i { flex-shrink: 0; font-size: .75rem; }
 .auth-password-rules [data-met="true"] { color: var(--wl-success); }
 @media (max-width: 767.98px) {
     .auth-screen__header { width: calc(100% - 2rem); }

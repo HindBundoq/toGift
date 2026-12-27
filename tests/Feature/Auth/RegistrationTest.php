@@ -16,7 +16,11 @@ class RegistrationTest extends TestCase
         $this->withoutVite();
         $response = $this->get('/register');
 
-        $response->assertStatus(200)->assertSee('toGift');
+        $response->assertStatus(200)->assertSee('toGift')
+            ->assertSee('id="password-strength"', false)
+            ->assertSee('data-password-rule="length"', false)
+            ->assertSee('data-password-rule="symbol"', false)
+            ->assertDontSee('<details class="auth-password-rules"', false);
     }
 
     public function test_new_users_can_register_without_email_verification(): void

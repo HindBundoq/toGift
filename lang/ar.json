@@ -860,5 +860,10 @@
     "The password is incorrect or the account could not be linked.": "كلمة المرور غير صحيحة أو تعذر ربط الحساب.",
     "Connect Google": "ربط حساب Google",
     "Confirm your existing account once to connect Google securely.": "أكد حسابك الحالي مرة واحدة لربطه بـ Google بأمان.",
-    "Back to sign in": "العودة إلى تسجيل الدخول"
+    "Back to sign in": "العودة إلى تسجيل الدخول",
+    "8+ characters": "٨ أحرف أو أكثر",
+    "Uppercase A-Z": "حرف كبير (A-Z)",
+    "Lowercase a-z": "حرف صغير (a-z)",
+    "Number 0-9": "رقم (0-9)",
+    "Special character": "رمز خاص"
 }
