@@ -28,7 +28,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'is_active' => true,
     ];
 
-    protected $hidden = ['password', 'remember_token', 'google_id'];
+    protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {

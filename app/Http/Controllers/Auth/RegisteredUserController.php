@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Support\AccountIdentity;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
@@ -12,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
-use Illuminate\Validation\ValidationException;
 
 class RegisteredUserController extends Controller
 {
@@ -49,29 +47,21 @@ class RegisteredUserController extends Controller
     // Delivery details are optional here and can be completed later in settings.
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'full_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', Rules\Password::min(8), 'regex:/[A-Z]/', 'regex:/[a-z]/', 'regex:/[0-9]/', 'regex:/[^\p{L}\p{N}\s]/u'],
-        ], ['password.regex' => __('Meet all password requirements.')]);
-
-        [$firstName, $lastName] = AccountIdentity::nameParts($data['full_name']);
-
-        if ($firstName === '' || mb_strlen($firstName) > 50 || mb_strlen($lastName) > 50) {
-            throw ValidationException::withMessages(['full_name' => __('Each part of your name must be at most 50 characters.')]);
+        if (is_string($request->input('username'))) {
+            $request->merge(['username' => $this->normalizeUsername($request->input('username'))]);
         }
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:50'],
+            'last_name' => ['required', 'string', 'max:50'],
+            'username' => ['required', 'string', 'min:3', 'max:25', 'regex:/\A[a-z0-9_.]+\z/', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'password' => ['required', 'confirmed', Rules\Password::min(8), 'regex:/[A-Z]/', 'regex:/[a-z]/', 'regex:/[0-9]/', 'regex:/[^\p{L}\p{N}\s]/u'],
+        ], ['username.regex' => __('Use lowercase letters, numbers, dots and underscores only.'), 'password.regex' => __('Meet all password requirements.')]);
 
-        $user = User::create([
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'username' => AccountIdentity::username($data['full_name']),
-            'email' => $data['email'],
-            'password' => $data['password'],
-        ]);
+        $user = User::create($data);
 
         event(new Registered($user));
         Auth::login($user);
-        $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

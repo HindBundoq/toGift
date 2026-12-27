@@ -34,13 +34,6 @@ Background jobs run from the scheduler: `php artisan schedule:work` (occasion re
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Gift ideas assistant and review checks. Optional; without a key, reviews with comments wait for an admin |
 | `WISHLY_DELIVERY_FEE`, `WISHLY_GROUP_GIFT_DAYS`, `WISHLY_TRIAL_DAYS`, `WISHLY_SUBSCRIPTION_PRICE` | Business settings (see `config/wishly.php`) |
 
-### Google sign-in
-
-1. In Google Cloud, create an OAuth Web application and add the exact callback URL as an authorized redirect URI (for local development: `http://127.0.0.1:8000/auth/google/callback`).
-2. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` in your local environment. Do not commit credentials.
-3. Run `composer install`, `php artisan migrate`, and `php artisan config:clear`. The Google button appears only after the configuration is present.
-4. Existing email/password accounts confirm their password once before linking Google. New Google accounts are personal accounts; store applications still go through approval. The administrator login stays email/password only.
-
 For local webhooks: `stripe listen --forward-to 127.0.0.1:8000/stripe/webhook`.
 
 ## Demo accounts

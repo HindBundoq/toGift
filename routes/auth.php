@@ -5,7 +5,6 @@ use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
-use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -25,15 +24,6 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
-
-    Route::get('auth/google', [GoogleAuthController::class, 'redirect'])
-        ->middleware('throttle:10,1')->name('google.redirect');
-    Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])
-        ->middleware('throttle:20,1')->name('google.callback');
-    Route::get('auth/google/link', [GoogleAuthController::class, 'showLink'])
-        ->name('google.link');
-    Route::post('auth/google/link', [GoogleAuthController::class, 'link'])
-        ->middleware('throttle:5,1')->name('google.link.store');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
