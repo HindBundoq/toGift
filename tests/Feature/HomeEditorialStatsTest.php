@@ -25,6 +25,7 @@ class HomeEditorialStatsTest extends TestCase
                 'Wishes added' => 2,
                 'Wishes fulfilled' => 1,
             ])
+            ->assertSee('data-count="2"', false)
             ->assertSee('Wishes fulfilled');
 
         $this->withSession(['locale' => 'ar'])->get(route('home'))

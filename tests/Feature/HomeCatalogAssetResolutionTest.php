@@ -24,6 +24,15 @@ class HomeCatalogAssetResolutionTest extends TestCase
         $this->assertSame('demo/products/gift-placeholder.svg', $product->fresh()->image_path);
     }
 
+    public function test_home_uses_approved_photo_for_a_demo_product_with_missing_upload(): void
+    {
+        Storage::fake('public');
+        $product = $this->product(['name' => 'Minimalist Chain Bracelet', 'image_path' => 'products/missing.webp']);
+        $html = Blade::render('<x-home-v2-product-media :product="$product" />', ['product' => $product]);
+        $this->assertStringContainsString('images/home-v2/tiles/product-bracelet.webp', $html);
+        $this->assertStringContainsString('loading="lazy"', $html);
+    }
+
     public function test_occasion_image_prefers_the_inventory_webp_for_seeded_demo_art(): void
     {
         Storage::fake('public');

@@ -1,5 +1,5 @@
 <x-layouts.app :hero-nav="true" nav-tone="dark">
-    <div class="home-v2" style="--home-hero-image: url('{{ asset('images/home-v2/hero.jpg') }}'); --home-occasion-image: url('{{ asset('images/home-v2/occasions.webp') }}'); --home-product-image: url('{{ asset('images/home-v2/products.webp') }}'); --home-store-image: url('{{ asset('images/home-v2/stores.webp') }}');">
+    <div class="home-v2" style="--home-hero-image: url('{{ asset('images/home-v2/hero.jpg') }}');">
     {{-- Video hero: the neutral surface is the fallback when no video is installed. --}}
     <section class="hero" aria-labelledby="hero-title">
         <div class="wishly-hero" data-nav-hero>
@@ -88,7 +88,7 @@
     @guest
         <section class="home-v2-story" aria-labelledby="how-it-works-title">
             <div class="home-v2-story__lead">
-                <div class="home-v2-story__copy">
+                <div class="home-v2-story__copy" data-reveal>
                     <h2 id="how-it-works-title">{{ __('From a wish to a smile.') }}</h2>
                     <h3><a href="{{ route('register') }}">{{ __('Make a wish') }}</a></h3>
                     <p>{{ __('Save what you love.') }}</p>
@@ -101,7 +101,7 @@
                     ['gift', 'Send a gift', 'Give it yourself or together.'],
                     ['joy', 'Share the joy', 'Make their wish come true.'],
                 ] as [$image, $title, $description])
-                    <li>
+                    <li data-reveal>
                         <img src="{{ asset('images/home-v2/'.$image.'.jpg') }}" alt="" width="1280" height="720" loading="lazy">
                         <div>
                             <h3 @if($image === 'gift') id="together-title" @endif>{{ __($title) }}</h3>
@@ -116,7 +116,8 @@
     <section class="home-v2-stats" aria-label="{{ __('toGift community') }}">
         @foreach($homeStats as $label => $count)
             <div class="home-v2-stats__item">
-                <strong>{{ number_format($count) }}</strong>
+                <strong data-count="{{ $count }}" aria-hidden="true">{{ number_format($count) }}</strong>
+                <span class="visually-hidden">{{ number_format($count) }}</span>
                 <span>{{ __($label) }}</span>
             </div>
         @endforeach
@@ -125,7 +126,7 @@
     @if($occasions->isNotEmpty())
         @php($occasionFeature = $occasions->firstWhere('slug', 'birthday') ?? $occasions->first())
         <section class="home-v2-occasions" aria-labelledby="occasion-title">
-            <a class="home-v2-occasions__feature" href="{{ route('products.index', ['occasion' => $occasionFeature->slug]) }}">
+            <a class="home-v2-occasions__feature" data-reveal href="{{ route('products.index', ['occasion' => $occasionFeature->slug]) }}">
                 <x-home-v2-occasion-media :occasion="$occasionFeature" />
                 <span class="home-v2-feature-caption">
                     <strong>{{ __($occasionFeature->name) }}</strong>
@@ -137,7 +138,7 @@
                 <a class="home-v2-link" href="{{ route('occasions.index') }}">{{ __('All occasions') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 <div class="home-v2-occasions__list">
                     @foreach($occasions->reject(fn ($occasion) => $occasion->id === $occasionFeature->id) as $occasion)
-                        <a class="home-v2-occasion-row" href="{{ route('products.index', ['occasion' => $occasion->slug]) }}">
+                        <a class="home-v2-occasion-row" data-reveal href="{{ route('products.index', ['occasion' => $occasion->slug]) }}">
                             <x-home-v2-occasion-media :occasion="$occasion" />
                             <span>{{ __($occasion->name) }}</span>
                             <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -164,14 +165,14 @@
 
     <section class="home-v2-gifts" aria-labelledby="new-title">
         <div class="home-v2-inner">
-            <div class="home-v2-heading">
+            <div class="home-v2-heading" data-reveal>
                 <h2 id="new-title">{{ __('Discover gifts') }}</h2>
                 <a class="home-v2-link" href="{{ route('products.index') }}">{{ __('View all') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
             @if($featured->isEmpty())
                 <x-empty :title="__('Gifts are on their way')" :text="__('Check back soon.')" />
             @else
-                <div class="home-v2-gifts__layout {{ $featured->count() === 1 ? 'home-v2-gifts__layout--single' : '' }}">
+                <div data-reveal class="home-v2-gifts__layout {{ $featured->count() === 1 ? 'home-v2-gifts__layout--single' : '' }}">
                     <x-gift-card :product="$featured->first()" class="home-v2-gift-feature" :show-ribbon="false" :home-editorial="true" />
                     @if($featured->count() > 1)
                         <div class="home-v2-gifts__list">
@@ -186,35 +187,25 @@
     </section>
 
     @if($stores->isNotEmpty())
-        @php($storeFeature = $stores->firstWhere('slug', 'petal-bloom') ?? $stores->first())
         <section class="home-v2-stores" aria-labelledby="stores-title">
-            <div class="home-v2-stores__feature">
-                <x-home-v2-store-media :store="$storeFeature" />
-                <div class="home-v2-stores__overlay">
-                    <div class="home-v2-heading">
-                        <h2 id="stores-title">{{ __('Discover local stores') }}</h2>
-                        <a class="home-v2-stores__all" href="{{ route('stores.index') }}">{{ __('All stores') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                    </div>
-                    <a class="home-v2-store-feature-link" href="{{ route('stores.show', $storeFeature) }}">
-                        <strong dir="auto">{{ $storeFeature->name }} <span class="visually-hidden">{{ __('Verified') }}</span></strong>
-                        <span>{{ __($storeFeature->governorate) }} · {{ __('Visit store') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-                    </a>
+            <div class="home-v2-inner">
+                <div class="home-v2-heading" data-reveal>
+                    <h2 id="stores-title">{{ __('Discover local stores') }}</h2>
+                    <a class="home-v2-link" href="{{ route('stores.index') }}">{{ __('All stores') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 </div>
-            </div>
-            @if($stores->count() > 1)
-                <div class="home-v2-stores__list">
-                    @foreach($stores->reject(fn ($store) => $store->id === $storeFeature->id) as $store)
-                        <a class="home-v2-store-row" href="{{ route('stores.show', $store) }}">
+                <div class="home-v2-stores__gallery">
+                    @foreach($stores as $store)
+                        <a class="home-v2-store-card" data-reveal href="{{ route('stores.show', $store) }}">
                             <x-home-v2-store-media :store="$store" />
-                            <span>
-                                <strong dir="auto">{{ $store->name }} <span class="visually-hidden">{{ __('Verified') }}</span></strong>
+                            <span class="home-v2-store-card__caption">
+                                <strong dir="auto">{{ $store->name }}</strong>
                                 <small>{{ __($store->governorate) }}</small>
-                                <small>{{ __('Visit store') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></small>
+                                <span class="visually-hidden">{{ __('Visit store') }}</span>
                             </span>
                         </a>
                     @endforeach
                 </div>
-            @endif
+            </div>
         </section>
     @endif
 
@@ -225,8 +216,10 @@
     @guest
         <section class="home-v2-partner">
             <div class="home-v2-inner">
+                <div class="home-v2-partner__box" data-reveal>
                 <h2>{{ __('Turn your products into someone\'s next wish') }}</h2>
                 <a href="{{ route('vendor.apply') }}" class="btn btn-primary">{{ __('Start selling') }}</a>
+                </div>
             </div>
         </section>
     @endguest

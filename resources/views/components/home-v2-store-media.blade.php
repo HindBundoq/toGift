@@ -5,9 +5,9 @@
 @endphp
 <span class="home-v2-store-media">
     @if($approved)
-        <span class="home-v2-sprite home-v2-sprite--store home-v2-photo--{{ $store->slug }}" aria-hidden="true"></span>
+        <img src="{{ asset('images/home-v2/tiles/store-'.$store->slug.'.webp') }}" alt="" width="496" height="496" loading="lazy" decoding="async">
     @elseif(is_file(public_path($cover)))
-        <img src="{{ asset($cover) }}" alt="" width="800" height="450" loading="lazy">
+        <img src="{{ asset($cover) }}" alt="" width="800" height="450" loading="lazy" decoding="async">
     @elseif($store->logo_path)
         <img class="home-v2-store-media__logo" src="{{ \App\Support\ImageStore::url($store->logo_path) }}" alt="" loading="lazy">
     @else

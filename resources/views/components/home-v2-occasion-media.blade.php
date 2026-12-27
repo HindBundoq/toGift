@@ -6,7 +6,7 @@
 @endphp
 <span class="home-v2-occasion-media">
     @if($approved && !$custom)
-        <span class="home-v2-sprite home-v2-sprite--occasion home-v2-photo--{{ $occasion->slug }}" aria-hidden="true"></span>
+        <img src="{{ asset('images/home-v2/tiles/occasion-'.$occasion->slug.'.webp') }}" alt="" width="410" height="410" loading="lazy" decoding="async">
     @else
         <x-occasion-art :occasion="$occasion" />
     @endif

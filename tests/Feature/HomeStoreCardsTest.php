@@ -16,9 +16,9 @@ class HomeStoreCardsTest extends TestCase
         $store->forceFill(['slug' => 'petal-bloom', 'description' => 'A very long store story'])->save();
 
         $this->withSession(['locale' => 'en'])->get(route('home'))->assertOk()
-            ->assertSee('home-v2-stores__feature', false)
+            ->assertSee('home-v2-stores__gallery', false)
             ->assertSee(route('stores.show', $store), false)
-            ->assertSee('home-v2-photo--petal-bloom', false)
+            ->assertSee('images/home-v2/tiles/store-petal-bloom.webp', false)
             ->assertSee('Amman')
             ->assertSee('Visit store')
             ->assertDontSee('1 gifts')
