@@ -46,7 +46,27 @@ document.addEventListener('DOMContentLoaded', () => {
     initNotifications();
     initOccasionMedia();
     initOccasionCarousel();
+    initStoreSustainabilityTooltip();
 });
+
+function initStoreSustainabilityTooltip() {
+    const button = document.querySelector('[data-store-sustainability]');
+    if (!button) return;
+
+    const tooltip = new bootstrap.Tooltip(button, {
+        trigger: 'hover focus click',
+        container: 'body',
+        placement: 'top',
+        customClass: 'store-sustainability-tooltip',
+    });
+
+    document.addEventListener('click', event => {
+        if (!button.contains(event.target)) tooltip.hide();
+    });
+    button.addEventListener('keydown', event => {
+        if (event.key === 'Escape') tooltip.hide();
+    });
+}
 
 function initHeroVideo() {
     const video = document.querySelector('[data-hero-video]');

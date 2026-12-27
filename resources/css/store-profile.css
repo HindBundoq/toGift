@@ -56,18 +56,61 @@
 }
 .store-profile__logo img { width: 100%; height: 100%; object-fit: contain; }
 .store-profile__details { min-width: 0; flex: 1; }
-.store-profile__details h1 {
+.store-profile__name-row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: .4rem;
+}
+.store-profile__details h1 {
+    min-width: 0;
     margin: 0;
     color: var(--wl-ink);
     font-size: clamp(1.35rem, 2.5vw, 2.1rem);
     line-height: 1.2;
     overflow-wrap: anywhere;
 }
-.store-profile__verified { color: var(--wl-cherry); font-size: .62em; }
+.store-profile__badges {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .2rem;
+}
+.store-profile__verified { color: var(--wl-cherry); font-size: clamp(1rem, 1.6vw, 1.25rem); }
+.store-profile__eco-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+.store-profile__eco-mark > i {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #28774b;
+    font-size: .78rem;
+    line-height: 1;
+}
+.store-profile__eco-mark:hover > i { background: #1c5636; }
+.store-profile__eco-mark:focus-visible {
+    outline: 2px solid #28774b;
+    outline-offset: 2px;
+}
+.store-sustainability-tooltip {
+    --bs-tooltip-bg: #205438;
+    --bs-tooltip-color: #fff;
+    --bs-tooltip-opacity: 1;
+    --bs-tooltip-max-width: 240px;
+}
+.store-sustainability-tooltip .tooltip-inner { text-align: start; }
 .store-profile__stats {
     display: flex;
     align-items: center;
@@ -107,24 +150,6 @@
 .store-profile__follow:hover { background: var(--wl-cherry-dark); color: #fff; }
 .store-profile__follow.is-following { background: var(--wl-bg); color: var(--wl-cherry); }
 .store-profile__follow.is-following:hover { background: var(--wl-cherry-soft); color: var(--wl-cherry-dark); }
-.store-profile__sustainability {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .45rem;
-    padding: .15rem clamp(1rem, 2.6vw, 2rem) 1rem;
-}
-.store-profile__eco-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    padding: .38rem .7rem;
-    border: 1px solid #d1e5d5;
-    border-radius: 999px;
-    background: #edf6ef;
-    color: #22603f;
-    font-size: .82rem;
-    font-weight: 600;
-}
 .store-profile__description {
     margin: 0;
     padding: .2rem clamp(1rem, 2.6vw, 2rem) 1.4rem;

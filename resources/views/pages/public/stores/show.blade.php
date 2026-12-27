@@ -33,10 +33,20 @@
                     @endif
                 </div>
                 <div class="store-profile__details">
-                    <h1 id="store-name">
-                        <span dir="auto">{{ $store->name }}</span>
-                        <i class="bi bi-patch-check-fill store-profile__verified" title="{{ __('Verified by toGift') }}" aria-label="{{ __('Verified by toGift') }}" role="img"></i>
-                    </h1>
+                    <div class="store-profile__name-row">
+                        <h1 id="store-name" dir="auto">{{ $store->name }}</h1>
+                        <span class="store-profile__badges">
+                            <i class="bi bi-patch-check-fill store-profile__verified" title="{{ __('Verified by toGift') }}" aria-label="{{ __('Verified by toGift') }}" role="img"></i>
+                            @if($store->approvedSustainabilityClaims->isNotEmpty())
+                                @php($badgeLabels = $store->approvedSustainabilityClaims->map(fn ($claim) => __(\App\Models\StoreSustainabilityClaim::BADGES[$claim->badge]['label']))->implode(' · '))
+                                <button type="button" class="store-profile__eco-mark" data-store-sustainability
+                                        title="{{ __('Sustainability badges') }}: {{ $badgeLabels }}"
+                                        aria-label="{{ __('Sustainability badges') }}: {{ $badgeLabels }}">
+                                    <i class="bi bi-tree-fill" aria-hidden="true"></i>
+                                </button>
+                            @endif
+                        </span>
+                    </div>
                     <div class="store-profile__stats">
                         @if($store->profile_review_count > 0)
                             <div class="store-profile__rating" aria-label="{{ __('Rated :rating out of 5', ['rating' => number_format($store->profile_rating, 1)]) }}">
@@ -74,17 +84,6 @@
                     @endif
                 </div>
             </div>
-            @if($store->approvedSustainabilityClaims->isNotEmpty())
-                <div class="store-profile__sustainability" aria-label="{{ __('Sustainability badges') }}">
-                    @foreach($store->approvedSustainabilityClaims as $claim)
-                        @php($badge = \App\Models\StoreSustainabilityClaim::BADGES[$claim->badge])
-                        <span class="store-profile__eco-badge" title="{{ __('Reviewed by toGift') }}">
-                            <i class="bi bi-{{ $badge['icon'] }}" aria-hidden="true"></i>
-                            {{ __($badge['label']) }}
-                        </span>
-                    @endforeach
-                </div>
-            @endif
             @if($store->description)
                 <p class="store-profile__description" dir="auto">{{ $store->description }}</p>
             @endif
