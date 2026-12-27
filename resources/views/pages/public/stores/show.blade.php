@@ -37,15 +37,36 @@
                         <span dir="auto">{{ $store->name }}</span>
                         <i class="bi bi-patch-check-fill store-profile__verified" title="{{ __('Verified by toGift') }}" aria-label="{{ __('Verified by toGift') }}" role="img"></i>
                     </h1>
-                    @if($store->profile_review_count > 0)
-                        <div class="store-profile__rating" aria-label="{{ __('Rated :rating out of 5', ['rating' => number_format($store->profile_rating, 1)]) }}">
-                            <i class="bi bi-star-fill" aria-hidden="true"></i>
-                            <strong>{{ number_format($store->profile_rating, 1) }}</strong>
-                            <span>({{ $store->profile_review_count }})</span>
-                        </div>
-                    @endif
+                    <div class="store-profile__stats">
+                        @if($store->profile_review_count > 0)
+                            <div class="store-profile__rating" aria-label="{{ __('Rated :rating out of 5', ['rating' => number_format($store->profile_rating, 1)]) }}">
+                                <i class="bi bi-star-fill" aria-hidden="true"></i>
+                                <strong>{{ number_format($store->profile_rating, 1) }}</strong>
+                                <span>({{ $store->profile_review_count }})</span>
+                            </div>
+                        @endif
+                        <span class="store-profile__followers">
+                            <strong>{{ number_format($store->followers_count) }}</strong> {{ $store->followers_count == 1 ? __('Follower') : __('Followers') }}
+                        </span>
+                    </div>
                 </div>
                 <div class="store-profile__actions">
+                    @if($viewer?->isPersonal() && $viewer->is_active)
+                        <form class="store-profile__follow-form" method="POST" action="{{ route($isFollowing ? 'stores.unfollow' : 'stores.follow', $store) }}">
+                            @csrf
+                            @if($isFollowing)
+                                @method('DELETE')
+                            @endif
+                            <button type="submit" class="btn store-profile__follow {{ $isFollowing ? 'is-following' : '' }}" aria-label="{{ $isFollowing ? __('Unfollow this store') : __('Follow this store') }}" title="{{ $isFollowing ? __('Unfollow') : __('Follow') }}">
+                                <i class="bi {{ $isFollowing ? 'bi-check2' : 'bi-plus-lg' }}" aria-hidden="true"></i>
+                                {{ $isFollowing ? __('Following') : __('Follow') }}
+                            </button>
+                        </form>
+                    @elseif(!$viewer)
+                        <a class="btn store-profile__follow" href="{{ route('login') }}" aria-label="{{ __('Log in to follow') }}">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ __('Follow') }}
+                        </a>
+                    @endif
                     @if($canMessage)
                         <a class="btn store-profile__message" href="{{ route('store-messages.show', $store) }}">
                             <i class="bi bi-chat-dots" aria-hidden="true"></i> {{ __('Message store') }}

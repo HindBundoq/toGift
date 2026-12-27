@@ -56,6 +56,8 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 
     Route::post('/u/{user:username}/follow', [User\FollowController::class, 'store'])->name('follows.store');
     Route::delete('/u/{user:username}/follow', [User\FollowController::class, 'destroy'])->name('follows.destroy');
+    Route::post('/stores/{store}/follow', [User\StoreFollowController::class, 'store'])->middleware('throttle:30,1')->name('stores.follow');
+    Route::delete('/stores/{store}/follow', [User\StoreFollowController::class, 'destroy'])->middleware('throttle:30,1')->name('stores.unfollow');
 
     Route::get('/my-occasions', [User\UserOccasionController::class, 'index'])->name('user-occasions.index');
     Route::post('/my-occasions', [User\UserOccasionController::class, 'store'])->name('user-occasions.store');

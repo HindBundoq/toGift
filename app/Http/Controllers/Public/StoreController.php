@@ -41,7 +41,11 @@ class StoreController extends Controller
         abort_unless($store->isApproved(), 404);
 
         $store->loadAvg('approvedReviews as profile_rating', 'rating')
-            ->loadCount('approvedReviews as profile_review_count');
+            ->loadCount(['approvedReviews as profile_review_count', 'followers']);
+
+        $viewer = $request->user();
+        $isFollowing = $viewer?->isPersonal() && $viewer->is_active
+            && $viewer->followedStores()->whereKey($store->id)->exists();
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
@@ -62,6 +66,6 @@ class StoreController extends Controller
             ? $request->user()->wishlistItems()->active()->whereIn('product_id', $products->pluck('id'))->pluck('product_id')->all()
             : [];
 
-        return view('pages.public.stores.show', compact('store', 'products', 'filters', 'wishedIds'));
+        return view('pages.public.stores.show', compact('store', 'products', 'filters', 'wishedIds', 'isFollowing'));
     }
 }

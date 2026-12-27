@@ -90,6 +90,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $user !== null && $this->followers()->whereKey($user->id)->exists();
     }
 
+    public function followedStores(): BelongsToMany
+    {
+        return $this->belongsToMany(Store::class, 'store_followers')->withTimestamps();
+    }
+
     public function store(): HasOne
     {
         return $this->hasOne(Store::class, 'owner_id');

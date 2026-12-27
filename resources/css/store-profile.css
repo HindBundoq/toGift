@@ -68,18 +68,27 @@
     overflow-wrap: anywhere;
 }
 .store-profile__verified { color: var(--wl-cherry); font-size: .62em; }
+.store-profile__stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem 1rem;
+    margin-top: .45rem;
+    color: var(--wl-ink-muted);
+    font-size: .9rem;
+}
+.store-profile__followers strong { color: var(--wl-ink); }
 .store-profile__rating {
     display: flex;
     align-items: center;
     gap: .35rem;
-    margin-top: .45rem;
     font-size: .9rem;
     color: var(--wl-ink-muted);
 }
 .store-profile__rating i { color: #a66b16; }
 .store-profile__rating strong { color: var(--wl-ink); }
 .store-profile__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.store-profile__message {
+.store-profile__message, .store-profile__follow {
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -94,6 +103,10 @@
     transition: background-color .2s ease, color .2s ease;
 }
 .store-profile__message:hover { background: var(--wl-cherry); color: #fff; }
+.store-profile__follow { background: var(--wl-cherry); color: #fff; }
+.store-profile__follow:hover { background: var(--wl-cherry-dark); color: #fff; }
+.store-profile__follow.is-following { background: var(--wl-bg); color: var(--wl-cherry); }
+.store-profile__follow.is-following:hover { background: var(--wl-cherry-soft); color: var(--wl-cherry-dark); }
 .store-profile__description {
     margin: 0;
     padding: .2rem clamp(1rem, 2.6vw, 2rem) 1.4rem;
@@ -165,13 +178,14 @@
 @media (max-width: 767.98px) {
     .store-profile__identity { flex-wrap: wrap; gap: .7rem; }
     .store-profile__actions { width: 100%; }
-    .store-profile__message { flex: 1; }
+    .store-profile__message, .store-profile__follow-form, .store-profile__actions > .store-profile__follow { flex: 1 1 140px; }
+    .store-profile__follow-form .store-profile__follow { width: 100%; }
     .store-profile__filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .store-profile__search { grid-column: 1 / -1; }
     .store-profile__sort { grid-column: 1; }
     .store-profile__filters .discover-clear { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .store-profile .discover-card, .store-profile__message { transition: none; }
+    .store-profile .discover-card, .store-profile__message, .store-profile__follow { transition: none; }
     .store-profile .discover-card:hover { transform: none; }
 }
