@@ -84,14 +84,15 @@ class OccasionBrowsingTest extends TestCase
         $this->assertSame(['labour-day'], app(HomeOccasions::class)->forToday()->pluck('slug')->all());
     }
 
-    public function test_home_shows_a_grid_linking_to_gift_listings(): void
+    public function test_home_shows_an_editorial_index_linking_to_gift_listings(): void
     {
         $this->withoutVite();
         $this->travelTo(Carbon::parse('2026-07-15'));
         $this->occasion('Birthday', 'birthday', personal: true);
 
         $this->withSession(['locale' => 'en'])->get(route('home'))->assertOk()
-            ->assertSee('shop-occasions__grid', false)
+            ->assertSee('home-v2-occasions', false)
+            ->assertSee('home-v2-occasions__feature', false)
             ->assertDontSee('data-occasion-next', false)
             ->assertSee(route('products.index', ['occasion' => 'birthday']), false)
             ->assertSee('All occasions')
@@ -135,3 +136,4 @@ class OccasionBrowsingTest extends TestCase
             ->assertSee('aria-controls="f-password"', false);
     }
 }
+

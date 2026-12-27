@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\GroupGift;
 use App\Models\Store;
+use App\Models\WishlistCollection;
+use App\Models\WishlistItem;
 use App\Services\HomeFeaturedProducts;
 use App\Services\HomeOccasions;
 use App\Services\PersonalHomeFeed;
@@ -26,7 +28,13 @@ class HomeController extends Controller
             'occasions' => $occasions->forToday(),
             'featured' => $featuredProducts->forHomepage(),
             'stores' => Store::selling()->withCount(['products' => fn ($q) => $q->available()])->latest('approved_at')->take(4)->get(),
+            'homeStats' => [
+                'Wishlists created' => WishlistCollection::count() + WishlistItem::whereNull('wishlist_collection_id')->distinct()->count('user_id'),
+                'Wishes added' => WishlistItem::count(),
+                'Wishes fulfilled' => WishlistItem::whereNotNull('gifted_at')->count(),
+            ],
             'groupGiftCount' => GroupGift::where('status', 'completed')->count(),
         ]);
     }
 }
+

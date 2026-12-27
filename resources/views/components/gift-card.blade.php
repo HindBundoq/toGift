@@ -1,10 +1,15 @@
-@props(['product', 'tag' => null, 'showWish' => true, 'showRibbon' => true])
+@props(['product', 'tag' => null, 'showWish' => true, 'showRibbon' => true, 'homeEditorial' => false])
 <article {{ $attributes->merge(['class' => 'gift-card']) }}>
     @if($showRibbon)
         <x-festive-gift-ribbon />
     @endif
     <div class="gift-card__media">
-        <x-product-image :product="$product" alt="" />
+        @if($homeEditorial)
+            <x-home-v2-product-media :product="$product" />
+            <a href="{{ route('products.show', $product) }}" class="home-v2-gift-image-link" tabindex="-1" aria-hidden="true"></a>
+        @else
+            <x-product-image :product="$product" alt="" />
+        @endif
         @if($tag)<span class="gift-card__tag glass">{{ $tag }}</span>@endif
         @if($showWish && auth()->user()?->isPersonal())
             <form method="POST" action="{{ route('wishlist.store', $product) }}" class="gift-card__wish">
@@ -19,3 +24,4 @@
         <span class="gift-card__price"><x-money :amount="$product->price" /></span>
     </div>
 </article>
+

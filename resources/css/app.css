@@ -8,6 +8,7 @@
 @import "./nav.css";
 @import "./cards.css";
 @import "./landing.css";
+@import "./home-v2.css";
 @import "./account.css";
 @import "./dashboard.css";
 @import "./motion.css";
@@ -18,3 +19,4 @@
 @import "./notifications.css";
 @import "./partner.css";
 @import "./gift-comparison.css";
+

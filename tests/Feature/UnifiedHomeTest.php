@@ -18,14 +18,16 @@ class UnifiedHomeTest extends TestCase
             ->assertOk()
             ->assertViewIs('pages.public.home')
             ->assertSee('data-nav-hero', false)
-            ->assertSee('Every wish deserves a gift.')
+            ->assertSee('Less guessing.')
+            ->assertSee('home-v2-story', false)
+            ->assertSee('home-v2-stats', false)
             ->assertDontSee('id="my-activity"', false);
 
         $this->actingAs(User::factory()->create())->get(route('home'))
             ->assertOk()
             ->assertViewIs('pages.public.home')
             ->assertSee('data-nav-hero', false)
-            ->assertSee('Every wish deserves a gift.')
+            ->assertSee('Less guessing.')
             ->assertSee('id="my-activity"', false)
             ->assertSee('My wishlist');
 
@@ -43,3 +45,4 @@ class UnifiedHomeTest extends TestCase
             ->assertDontSee('id="my-activity"', false);
     }
 }
+
