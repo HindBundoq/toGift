@@ -40,7 +40,7 @@ class ProductController extends Controller
             ->when(($filters['sort'] ?? 'newest') === 'price_desc', fn ($q) => $q->orderByDesc('price'))
             ->latest()
             ->orderByDesc('id')
-            ->paginate(9)->withQueryString();
+            ->paginate(12)->withQueryString();
 
         $wishedIds = $request->user()?->isPersonal()
             ? $request->user()->wishlistItems()->active()->whereIn('product_id', $products->pluck('id'))->pluck('product_id')->all()
