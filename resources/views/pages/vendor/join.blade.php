@@ -13,6 +13,7 @@
         </header>
 
         <section class="partner__account" aria-label="{{ __('merchant.owner_login') }}">
+            <x-google-auth context="sell" screen="sell" />
             <form method="POST" action="{{ route('login') }}">
                 @csrf
                 <input type="hidden" name="to" value="sell">

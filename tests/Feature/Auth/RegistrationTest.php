@@ -43,6 +43,20 @@ class RegistrationTest extends TestCase
         $this->post(route('verification.send'))->assertRedirect(route('dashboard'));
         Notification::assertNotSentTo($user, VerifyEmail::class);
     }
+    public function test_new_registration_only_needs_full_name_email_and_password(): void
+    {
+        Notification::fake();
+        $this->post('/register', [
+            'full_name' => 'Lina Ahmad',
+            'email' => 'simple@example.com',
+            'password' => 'StrongPass9!',
+        ])->assertSessionHasNoErrors();
+        $this->assertAuthenticated();
+        $this->assertSame('Lina', auth()->user()->first_name);
+        $this->assertSame('Ahmad', auth()->user()->last_name);
+        $this->assertMatchesRegularExpression('/^[a-z0-9_.]{3,25}$/', auth()->user()->username);
+    }
+
     public function test_username_is_normalized_and_availability_is_checked(): void
     {
         Notification::fake();

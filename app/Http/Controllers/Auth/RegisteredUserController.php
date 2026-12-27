@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\AccountIdentity;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
@@ -49,14 +51,14 @@ class RegisteredUserController extends Controller
     {
         if ($request->has('full_name')) {
             $request->validate(['full_name' => ['required', 'string', 'max:101']]);
-            $parts = preg_split('/\s+/u', trim($request->input('full_name')), 2);
-            $base = substr(\Illuminate\Support\Str::slug($parts[0], '_'), 0, 12) ?: 'gift';
-            do {
-                $username = $base.'_'.strtolower(\Illuminate\Support\Str::random(12));
-            } while (User::where('username', $username)->exists());
+            [$firstName, $lastName] = AccountIdentity::nameParts($request->input('full_name'));
+            if ($firstName === '' || mb_strlen($firstName) > 50 || mb_strlen($lastName) > 50) {
+                throw ValidationException::withMessages(['full_name' => __('Each part of your name must be at most 50 characters.')]);
+            }
+            $username = AccountIdentity::username($request->input('full_name'));
             $request->merge([
-                'first_name' => mb_substr($parts[0], 0, 50),
-                'last_name' => mb_substr($parts[1] ?? '', 0, 50),
+                'first_name' => $firstName,
+                'last_name' => $lastName,
                 'username' => $username,
                 'password_confirmation' => $request->input('password'),
             ]);

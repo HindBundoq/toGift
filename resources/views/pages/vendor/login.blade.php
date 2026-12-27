@@ -3,6 +3,7 @@
         <div class="merchant-card merchant-form merchant-login-panel">
             <h1>{{ __('merchant.owner_login') }}</h1>
             <p class="mb-3">{{ __('merchant.owner_login_desc') }}</p>
+            <x-google-auth context="vendor" screen="vendor" />
             <form method="POST" action="{{ route('vendor.login.store') }}">
                 @csrf
                 <x-field name="email" type="email" :label="__('merchant.email')" required autocomplete="username" dir="ltr" placeholder="name@gmail.com" />
@@ -14,7 +15,7 @@
                 <button class="merchant-button merchant-button--primary w-100" type="submit">{{ __('merchant.signin') }}</button>
             </form>
             <p class="mt-3">{{ __('merchant.owner_login_note') }}</p>
-            <p class="mt-3">{{ __('merchant.no_account') }} <a class="merchant-back" href="{{ route('register') }}">{{ __('merchant.create_account') }}</a></p>
+            <p class="mt-3">{{ __('merchant.no_account') }} <a class="merchant-back" href="{{ route('register', ['to' => 'sell']) }}">{{ __('merchant.create_account') }}</a></p>
             <a class="merchant-back" href="{{ route('login') }}">{{ __('merchant.personal_login') }}</a>
         </div>
         <div class="merchant-hero-copy merchant-login-story">

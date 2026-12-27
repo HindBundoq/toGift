@@ -1,6 +1,8 @@
-<x-layouts.auth theme="signin" :title="__('Sign in')" :heading="__('Welcome back')" :sub="__('Sign in to discover wishes and celebrate with the people you love.')">
+<x-layouts.auth theme="signin" :title="__('Sign in')" :heading="__('Welcome back')">
+    <x-google-auth :context="request('to') === 'sell' ? 'sell' : 'personal'" screen="login" />
     <form method="POST" action="{{ route('login') }}">
         @csrf
+        @if(request('to') === 'sell')<input type="hidden" name="to" value="sell">@endif
         <x-field name="email" type="email" :label="__('Email')" required autocomplete="username" dir="ltr" placeholder="name@example.com" />
         <x-field name="password" type="password" :reveal="true" :label="__('Password')" required autocomplete="current-password" :placeholder="__('Enter your password')" />
 
@@ -14,7 +16,7 @@
             @endif
         </div>
 
-        <button type="submit" class="btn auth-panel__submit">{{ __('Sign in') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        <button type="submit" class="btn auth-panel__submit">{{ __('Sign in') }}</button>
     </form>
-    <p class="auth-panel__switch">{{ __('New here?') }} <a href="{{ route('register') }}">{{ __('Create an account') }}</a></p>
+    <p class="auth-panel__switch">{{ __('New here?') }} <a href="{{ route('register', request('to') === 'sell' ? ['to' => 'sell'] : []) }}">{{ __('Create an account') }}</a></p>
 </x-layouts.auth>

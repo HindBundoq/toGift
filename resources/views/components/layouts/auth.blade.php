@@ -6,14 +6,10 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     @include('partials.head', ['title' => $title ?? $heading])
-    @if($themed)
-        <link rel="stylesheet" href="{{ asset('css/auth-glass.css') }}">
-    @endif
 </head>
 <body class="{{ $themed ? 'auth-screen auth-screen--'.$theme : 'aurora' }} min-vh-100 d-flex flex-column">
     <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
     @if($themed)
-
         <header class="auth-screen__header">
             <a href="{{ route('home') }}" aria-label="{{ __('toGift home') }}"><x-logo light /></a>
             <div class="auth-screen__links">
