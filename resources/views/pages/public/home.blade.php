@@ -86,23 +86,22 @@
     @endauth
 
     @guest
-        <section class="home-v2-story" aria-labelledby="how-it-works-title">
-            <div class="home-v2-story__lead">
-                <div class="home-v2-story__copy" data-reveal>
-                    <h2 id="how-it-works-title">{{ __('From a wish to a smile.') }}</h2>
-                    <h3><a href="{{ route('register') }}">{{ __('Make a wish') }}</a></h3>
-                    <p>{{ __('Save what you love.') }}</p>
-                </div>
-                <img class="home-v2-story__feature" src="{{ asset('images/home-v2/wish.jpg') }}" alt="" width="1280" height="720" loading="lazy">
-            </div>
+        <section class="home-v2-story" id="how-it-works-title" aria-labelledby="home-journey-heading">
+            <h2 class="visually-hidden" id="home-journey-heading">{{ __('From a wish to a smile.') }}</h2>
             <ol class="home-v2-story__scenes">
                 @foreach([
-                    ['connect', 'Connect', 'Find the wishes of people you love.'],
+                    ['connect', 'Connect', 'Create your wishlist and find wishes of people you love.'],
                     ['gift', 'Send a gift', 'Give it yourself or together.'],
                     ['joy', 'Share the joy', 'Make their wish come true.'],
                 ] as [$image, $title, $description])
                     <li data-reveal>
-                        <img src="{{ asset('images/home-v2/'.$image.'.jpg') }}" alt="" width="1280" height="720" loading="lazy">
+                        <span class="home-v2-story__number" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        @unless($loop->last)
+                            <svg class="home-v2-story__path" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                                <path d="{{ $loop->first ? 'M 2 24 C 35 -1, 85 -1, 118 24' : 'M 2 6 C 35 31, 85 31, 118 6' }}" />
+                            </svg>
+                        @endunless
+                        <img src="{{ asset('images/home-v2/'.$image.'.jpg') }}" alt="" width="1280" height="720" loading="lazy" decoding="async">
                         <div>
                             <h3 @if($image === 'gift') id="together-title" @endif>{{ __($title) }}</h3>
                             <p>{{ __($description) }}</p>

@@ -20,6 +20,10 @@ class UnifiedHomeTest extends TestCase
             ->assertSee('data-nav-hero', false)
             ->assertSee('Less guessing.')
             ->assertSee('home-v2-story', false)
+            ->assertSee('home-v2-story__number', false)
+            ->assertSee('home-v2-story__path', false)
+            ->assertDontSee('home-v2-story__feature', false)
+            ->assertDontSee('images/home-v2/wish.jpg', false)
             ->assertSee('home-v2-stats', false)
             ->assertDontSee('id="my-activity"', false);
 
