@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initStorefrontSnow();
     initGlobalSearch();
     initGiftComparison();
+    initDiscoverBudget();
     initSuggestedPeople();
     initGiftAssistant();
     initWishAssistantWidget();
@@ -133,4 +134,28 @@ function initPasswordVisibility() {
             button.setAttribute('aria-label', button.dataset.showLabel);
         });
     });
+}
+
+function initDiscoverBudget() {
+    const budget = document.querySelector('[data-budget-slider]');
+    if (!budget) return;
+    const input = budget.querySelector('input');
+    const output = budget.querySelector('output');
+    function render() {
+        const value = Number(input.value);
+        const percent = value / Number(input.max) * 100;
+        budget.style.setProperty('--budget-progress', percent + '%');
+        output.textContent = Number(value.toFixed(3)) + ' JOD';
+        input.setAttribute('aria-valuetext', output.textContent);
+    }
+    input.addEventListener('input', () => {
+        input.value = Math.round(Number(input.value));
+        render();
+    });
+    input.form.addEventListener('submit', () => {
+        // An unrestricted budget should not add a price filter to the URL.
+        if (Number(input.value) === Number(input.max)) input.disabled = true;
+    });
+    window.addEventListener('pageshow', () => { input.disabled = false; render(); });
+    render();
 }

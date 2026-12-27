@@ -24,6 +24,8 @@ class ProductController extends Controller
             'sort' => ['nullable', 'in:newest,price_asc,price_desc'],
         ]);
 
+        $priceCeiling = max(1, (int) ceil((float) Product::available()->max('price')), (int) ceil((float) ($filters['max'] ?? 0)));
+
         $products = Product::available()->with(['store', 'category'])
             ->withAvg('approvedReviews as rating', 'rating')
             ->withCount('approvedReviews')
@@ -50,6 +52,7 @@ class ProductController extends Controller
             'wishedIds' => $wishedIds,
             'products' => $products,
             'filters' => $filters,
+            'priceCeiling' => $priceCeiling,
             'categories' => Category::active()->orderBy('name')->get(),
             'occasions' => Occasion::active()->orderBy('name')->get(),
             'stores' => Store::selling()->orderBy('name')->get(),

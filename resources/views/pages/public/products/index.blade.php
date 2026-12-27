@@ -52,17 +52,16 @@
                                     </select>
                                 </details>
 
-                                <details class="discover-filter-group" @if(isset($filters['min']) || isset($filters['max'])) open @endif>
+                                <details class="discover-filter-group" @if(isset($filters['max'])) open @endif>
                                     <summary>{{ __('Price (JOD)') }} <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-                                    <div class="row g-2">
-                                        <div class="col-6">
-                                            <label class="small" for="discover-min">{{ __('Min') }}</label>
-                                            <input id="discover-min" type="number" name="min" min="0" step="0.001" value="{{ $filters['min'] ?? '' }}" class="form-control" placeholder="0">
+                                    <div class="discover-budget" data-budget-slider>
+                                        <label class="visually-hidden" for="discover-max">{{ __('Max') }} (JOD)</label>
+                                        <div class="discover-budget__track">
+                                            <output for="discover-max" class="discover-budget__value" aria-hidden="true">{{ $filters['max'] ?? $priceCeiling }} JOD</output>
+                                            <input id="discover-max" type="range" name="max" min="0" max="{{ $priceCeiling }}" step="any"
+                                                   value="{{ $filters['max'] ?? $priceCeiling }}" aria-label="{{ __('Max') }} (JOD)">
                                         </div>
-                                        <div class="col-6">
-                                            <label class="small" for="discover-max">{{ __('Max') }}</label>
-                                            <input id="discover-max" type="number" name="max" min="0" step="0.001" value="{{ $filters['max'] ?? '' }}" class="form-control" placeholder="100">
-                                        </div>
+                                        <div class="discover-budget__limits"><span>0 JOD</span><span>{{ $priceCeiling }} JOD</span></div>
                                     </div>
                                 </details>
 
