@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Gift wrapped in a cherry-red ribbon">
+  <rect width="640" height="400" rx="28" fill="#FAF5EF"/>
+  <circle cx="320" cy="200" r="132" fill="#F5DFE5"/>
+  <path d="M207 190h226v142H207z" fill="#861D3C"/>
+  <path d="M192 166h256v42H192z" fill="#B94B64"/>
+  <path d="M303 166h34v166h-34z" fill="#F5DFE5"/>
+  <path d="M320 165c-42-2-73-22-73-48 0-16 12-27 29-27 23 0 39 31 44 75Zm0 0c42-2 73-22 73-48 0-16-12-27-29-27-23 0-39 31-44 75Z" fill="none" stroke="#861D3C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

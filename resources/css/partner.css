@@ -1,0 +1,25 @@
+/* Vendor onboarding: business information beside account access. */
+.partner { display: flex; flex-direction: column; align-items: center; gap: .8rem; max-width: 68rem; padding-block: clamp(1.75rem, 4vw, 2.75rem); }
+.partner__intro { width: min(100%, 46rem); text-align: center; }
+.partner h1 { margin-bottom: .5rem; font-family: var(--wl-font-display); font-size: clamp(1.65rem, 3vw, 2.2rem); font-weight: 600; text-wrap: balance; }
+.partner__offer { display: flex; flex-direction: column; align-items: center; gap: .1rem; margin: 0; text-align: center; }
+.partner__offer-trial { margin: 0; color: var(--wl-cherry); font-size: clamp(1.15rem, 1rem + .5vw, 1.35rem); font-weight: 700; }
+.partner__offer-monthly { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .25rem .4rem; margin: 0; }
+.partner__offer-monthly strong { color: var(--wl-cherry); font-size: 1.05rem; font-weight: 700; }
+.partner__offer-monthly span { color: var(--wl-ink-muted); font-size: .88rem; font-weight: 400; }
+.partner__terms { margin: .3rem 0 0; color: var(--wl-ink-muted); font-size: .84rem; }
+.partner__account { width: min(100%, 440px); padding: clamp(1rem, 2vw, 1.25rem); border: 1px solid var(--wl-border); border-radius: var(--wl-radius-lg); background: var(--wl-surface); box-shadow: var(--wl-shadow-sm); }
+.partner__account form > .mb-3 { margin-bottom: .6rem !important; }
+.partner__account .form-control { min-height: 2.5rem; padding-block: .4rem; font-size: .92rem; }
+.partner__account .form-label { margin-bottom: .3rem; }
+.partner__forgot { margin: -.2rem 0 .65rem; text-align: end; font-size: .85rem; }
+.partner__register { display: flex; min-height: 2.5rem; align-items: center; justify-content: center; margin-top: .65rem; border-color: var(--wl-cherry); color: var(--wl-cherry); }
+.partner__register:hover { border-color: var(--wl-cherry-dark); background: var(--wl-cherry); color: var(--wl-surface); }
+.partner__account form .btn-primary { box-shadow: 0 1px 2px rgba(41, 35, 38, .08); }
+.partner__account form .btn-primary:focus-visible { outline: 2px solid var(--wl-cherry); outline-offset: 3px; box-shadow: none; }
+.partner .password-field { position: relative; }
+.partner .password-field .form-control { padding-inline-end: 3rem; }
+.partner .password-field .form-control.is-invalid { background-image: none; }
+.partner .password-field__toggle { position: absolute; inset-block: 0; inset-inline-end: 0; width: 3rem; border: 0; background: transparent; color: var(--wl-ink-muted); }
+.partner .password-field__toggle[hidden] { display: none; }
+.partner .password-field__toggle:focus-visible { outline: 2px solid var(--wl-cherry); outline-offset: -4px; }

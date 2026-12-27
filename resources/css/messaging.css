@@ -1,0 +1,68 @@
+/* Two-pane messaging: list and conversation scroll on their own below the sticky navigation. */
+.messaging {
+    display: grid;
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - 8rem);
+    min-height: 26rem;
+    margin-block: 1rem 1.5rem;
+    padding: 0;
+    overflow: hidden;
+    background: var(--wl-surface);
+    border: 1px solid var(--wl-border);
+    border-radius: var(--wl-radius-lg);
+    box-shadow: var(--wl-shadow);
+}
+.messaging__sidebar, .messaging__conversation { display: flex; flex-direction: column; min-height: 0; }
+.messaging__sidebar { border-inline-end: 1px solid var(--wl-border); }
+.messaging__head { padding: .85rem 1rem; border-bottom: 1px solid var(--wl-border); }
+.messaging h1 { font-size: 1.25rem; margin-bottom: .65rem; }
+.messaging h2 { font-size: 1rem; margin: 0; }
+.messaging__tabs { display: flex; gap: .35rem; }
+.messaging__tabs a { padding: .25rem .85rem; border-radius: 2rem; color: var(--wl-ink-muted); font-size: .85rem; font-weight: 600; text-decoration: none; }
+.messaging__tabs a:hover { background: var(--wl-bg); color: var(--wl-cherry); }
+.messaging__tabs a[aria-current] { background: var(--wl-blush); color: var(--wl-cherry-dark); }
+.messaging__list, .messaging__log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.messaging__thread { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; color: var(--wl-ink); text-decoration: none; border-bottom: 1px solid var(--wl-border); }
+.messaging__thread:hover { background: var(--wl-bg); color: var(--wl-ink); }
+.messaging__thread[aria-current] { background: var(--wl-blush); }
+.messaging__thread:focus-visible { outline: 2px solid var(--wl-cherry); outline-offset: -2px; }
+.messaging__summary { flex: 1; min-width: 0; }
+.messaging__row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.messaging__row strong, .messaging__preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.messaging__row time { flex-shrink: 0; color: var(--wl-ink-muted); font-size: .72rem; }
+.messaging__preview { flex: 1; color: var(--wl-ink-muted); font-size: .85rem; text-align: start; }
+.messaging__thread.is-unread .messaging__preview { color: var(--wl-ink); font-weight: 700; }
+.messaging__pages { padding: .5rem; border-top: 1px solid var(--wl-border); overflow-x: auto; }
+.messaging__pages nav p { display: none; }
+.messaging__peer { display: flex; align-items: center; gap: .75rem; }
+.messaging__peer h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.messaging__back { display: none; color: var(--wl-ink); font-size: 1.25rem; padding: .25rem; }
+.messaging__log { display: flex; flex-direction: column; gap: .6rem; padding: 1rem; background: var(--wl-bg); }
+.messaging__message { align-self: flex-start; display: flex; flex-direction: column; align-items: flex-start; max-width: min(75%, 34rem); }
+.messaging__message.is-mine { align-self: flex-end; align-items: flex-end; }
+.messaging__message p { margin: 0; padding: .55rem .85rem; border: 1px solid var(--wl-border); border-radius: 1rem; border-end-start-radius: .25rem; background: var(--wl-surface); white-space: pre-wrap; overflow-wrap: anywhere; }
+.messaging__message.is-mine p { border-color: var(--wl-cherry); border-radius: 1rem; border-end-end-radius: .25rem; background: var(--wl-cherry); color: #fff; }
+.messaging__message time { margin-top: .2rem; color: var(--wl-ink-muted); font-size: .7rem; }
+.messaging__composer { padding: .75rem; border-top: 1px solid var(--wl-border); }
+.messaging__error { margin: 0 0 .4rem; color: var(--wl-danger); font-size: .8rem; }
+.messaging__error:empty { display: none; }
+.messaging__input { display: flex; align-items: flex-end; gap: .5rem; padding: .3rem; padding-inline-start: .9rem; border: 1px solid var(--wl-border); border-radius: 1.5rem; }
+.messaging__input:focus-within { border-color: var(--wl-cherry); box-shadow: 0 0 0 3px var(--wl-blush); }
+.messaging__input textarea { flex: 1; min-width: 0; max-height: 7rem; padding: .45rem 0; border: 0; outline: 0; resize: none; field-sizing: content; background: transparent; }
+.messaging__input .btn { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 50%; }
+html[dir="rtl"] .messaging .bi-send { display: inline-block; transform: scaleX(-1); }
+.messaging__empty, .messaging__placeholder { align-items: center; justify-content: center; text-align: center; color: var(--wl-ink-muted); }
+.messaging__empty { padding: 2rem 1rem; }
+.messaging__empty > i, .messaging__placeholder > i { font-size: 2.5rem; color: var(--wl-rose); }
+.messaging__empty h2 { margin-block: .75rem .25rem; color: var(--wl-ink); }
+.messaging__placeholder { background: var(--wl-bg); }
+
+/* Small screens show one pane at a time: the list, then the selected conversation. */
+@media (max-width: 767.98px) {
+    .messaging { grid-template-columns: minmax(0, 1fr); margin-block: .75rem 1rem; border-radius: var(--wl-radius); }
+    .messaging__sidebar { border-inline-end: 0; }
+    .messaging__placeholder, .messaging--open .messaging__sidebar { display: none; }
+    .messaging__back { display: inline-flex; }
+    .messaging__message { max-width: 85%; }
+}
