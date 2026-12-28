@@ -11,7 +11,7 @@ class UnifiedHomeTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_and_personal_user_share_the_same_hero_and_home_view(): void
+    public function test_guest_and_personal_user_have_distinct_home_experiences(): void
     {
         $this->withoutVite();
         $product = $this->product();
@@ -36,14 +36,16 @@ class UnifiedHomeTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('home'))
             ->assertOk()
             ->assertViewIs('pages.public.home')
-            ->assertSee('data-nav-hero', false)
-            ->assertSee('Less guessing.')
+            ->assertDontSee('data-nav-hero', false)
+            ->assertDontSee('Less guessing.')
+            ->assertSee('data-personal-news', false)
+            ->assertSee('Add your first wish')
             ->assertSee('id="my-activity"', false)
             ->assertSee('home-v2--personal', false)
-            ->assertSee("Friends' new wishes")
-            ->assertSee('home-v2-stores__gallery', false)
-            ->assertSee('home-v2-gifts__layout', false)
-            ->assertSee('home-v2-occasions', false)
+            ->assertSee('Discover gifts')
+            ->assertDontSee('home-v2-stores__gallery', false)
+            ->assertDontSee('home-v2-gifts__layout', false)
+            ->assertDontSee('home-v2-occasions', false)
             ->assertSee(route('stores.show', $product->store), false)
             ->assertDontSee('home-v2-story', false)
             ->assertDontSee('home-v2-stats', false)

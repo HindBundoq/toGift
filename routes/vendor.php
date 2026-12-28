@@ -33,6 +33,9 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureStoreOwner::class, 'verifi
         Route::put('/products/{product}', [Vendor\ProductController::class, 'update'])->name('products.update');
         Route::patch('/products/{product}/status', [Vendor\ProductController::class, 'toggle'])->name('products.toggle');
 
+        Route::get('/inbox/{customer?}', [Vendor\InboxController::class, 'index'])->name('inbox');
+        Route::post('/inbox/{customer}', [Vendor\InboxController::class, 'send'])->middleware('throttle:20,1')->name('inbox.send');
+
         Route::get('/orders', [Vendor\OrderController::class, 'index'])->name('orders.index');
         Route::patch('/orders/{order}', [Vendor\OrderController::class, 'update'])->name('orders.update');
     });

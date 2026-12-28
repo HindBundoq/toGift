@@ -18,22 +18,21 @@ class AccountLocalizationTest extends TestCase
         $this->actingAs($user)->withSession(['locale' => 'ar']);
         $this->get(route('home'))->assertOk()
             ->assertSee('<html lang="ar" dir="rtl">', false)
-            ->assertSee('المناسبات خلال 60 يوماً')
-            ->assertSee('تابع أصدقاءك لتكتشف أمنياتهم')
-            ->assertSee('data-nav-hero', false)
-            ->assertSee('home-personal-activity', false)
-            ->assertSee('نشاطي')
-            ->assertDontSee('Follow friends to see their wishes');
+            ->assertSee('أضف أمنيتك الأولى')
+            ->assertSee('البحث عن أشخاص')
+            ->assertSee('data-personal-news', false)
+            ->assertDontSee('Add your first wish');
         $this->get(route('wishlist.index'))->assertOk()
             ->assertSee('قائمة أمنياتك فارغة')
-            ->assertSee('account-wishlist__controls', false)
+            ->assertSee('data-wishlist-studio', false)
             ->assertDontSee('Your wishlist is empty');
 
         $this->post(route('locale.update'), ['locale' => 'en'])->assertRedirect();
         $this->get(route('home'))->assertOk()
             ->assertSee('<html lang="en" dir="ltr">', false)
-            ->assertSee('Next 60 days')
-            ->assertSee('Follow friends to see their wishes');
+            ->assertSee('Add your first wish')
+            ->assertSee('Find people')
+            ->assertDontSee('أضف أمنيتك الأولى');
         $this->get(route('wishlist.index'))->assertOk()
             ->assertSee('Your wishlist is empty')
             ->assertDontSee('قائمة أمنياتك فارغة');

@@ -27,10 +27,12 @@ document.querySelectorAll('canvas[data-chart]').forEach((canvas) => {
     const type = canvas.dataset.chart;
     const data = JSON.parse(canvas.dataset.chartData);
     const unit = canvas.dataset.unit || '';
+    const decimals = canvas.dataset.decimals === '' || canvas.dataset.decimals == null ? null : Number(canvas.dataset.decimals);
+    const axis = type === 'bar' && canvas.dataset.axis === 'y' ? 'y' : 'x';
 
     const datasets = data.datasets.map((ds, i) => {
         const color = ds.color || PALETTE[i % PALETTE.length];
-        if (type === 'doughnut') return { ...ds, backgroundColor: PALETTE, borderWidth: 0 };
+        if (type === 'doughnut') return { ...ds, backgroundColor: ds.backgroundColor || PALETTE, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 };
         if (type === 'line') {
             const gradient = canvas.getContext('2d').createLinearGradient(0, 0, 0, canvas.parentElement.clientHeight);
             gradient.addColorStop(0, color + '33');
@@ -46,14 +48,25 @@ document.querySelectorAll('canvas[data-chart]').forEach((canvas) => {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
+            indexAxis: axis,
+            interaction: type === 'doughnut' ? { mode: 'nearest', intersect: true } : { mode: axis === 'y' ? 'nearest' : 'index', axis, intersect: false },
             plugins: {
-                legend: { display: datasets.length > 1 || type === 'doughnut', position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
-                tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label || ctx.label}: ${(ctx.parsed.y ?? ctx.parsed).toLocaleString('en-US')}${unit ? ' ' + unit : ''}` } },
+                legend: { display: canvas.dataset.legend !== 'false' && (datasets.length > 1 || type === 'doughnut'), position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
+                tooltip: { callbacks: { label: (ctx) => {
+                    const name = type === 'doughnut' ? ctx.label : (ctx.dataset.label || ctx.label);
+                    const value = type === 'doughnut' ? ctx.parsed : ctx.parsed[axis === 'y' ? 'x' : 'y'];
+                    return ` ${name}: ${Number(value).toLocaleString(document.documentElement.lang || 'en-US', decimals === null ? {} : { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${unit ? ' ' + unit : ''}`;
+                } } },
             },
-            scales: type === 'doughnut' ? {} : {
+            scales: type === 'doughnut' ? {} : axis === 'y' ? {
+                x: { beginAtZero: true, grid: { color: '#f0e8ea' }, ticks: { precision: 0 } },
+                y: { grid: { display: false }, ticks: { callback(value) {
+                    const label = this.getLabelForValue(value);
+                    return label.length > 22 ? label.slice(0, 21) + '…' : label;
+                } } },
+            } : {
                 x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
-                y: { beginAtZero: true, grid: { color: '#f0e8ea' }, ticks: { precision: 0 } },
+                y: { beginAtZero: true, grid: { color: '#f0e8ea' }, ticks: { precision: decimals ?? 0 } },
             },
             cutout: type === 'doughnut' ? '68%' : undefined,
         },

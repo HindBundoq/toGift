@@ -14,35 +14,52 @@ class AdvancedPersonalTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_collection_quantity_and_ownership(): void
+    public function test_single_wishlist_ignores_quantity_and_enforces_ownership(): void
     {
         $owner = $this->person();
         $other = $this->person();
-        $this->actingAs($owner)->post(route('wishlist.collections.store'), ['name' => 'Birthday'])->assertSessionHasNoErrors();
-        $list = WishlistCollection::where('user_id', $owner->id)->firstOrFail();
-        $this->post(route('wishlist.store', $this->product()))->assertSessionHasNoErrors();
+        $product = $this->product();
+
+        $this->actingAs($owner)->post(route('wishlist.store', $product), ['quantity' => 3])
+            ->assertSessionHasNoErrors();
         $item = $owner->wishlistItems()->firstOrFail();
-        $this->patch(route('wishlist.items.update', $item), ['quantity' => 3, 'wishlist_collection_id' => $list->id])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('wishlist_items', ['id' => $item->id, 'quantity' => 3, 'wishlist_collection_id' => $list->id]);
-        $this->patchJson(route('wishlist.items.update', $item), ['quantity' => 100])->assertUnprocessable();
-        $this->actingAs($other)->patchJson(route('wishlist.items.update', $item), ['quantity' => 2])->assertForbidden();
-        $this->deleteJson(route('wishlist.collections.destroy', $list))->assertForbidden();
-        $this->actingAs($owner)->delete(route('wishlist.collections.destroy', $list))->assertRedirect(route('wishlist.index'));
-        $this->assertDatabaseHas('wishlist_items', ['id' => $item->id, 'wishlist_collection_id' => null, 'quantity' => 3]);
+        $this->assertDatabaseHas('wishlist_items', [
+            'id' => $item->id, 'quantity' => 1, 'wishlist_collection_id' => null,
+        ]);
+
+        foreach (['wishlist.collections.store', 'wishlist.collections.update', 'wishlist.collections.destroy', 'wishlist.items.update'] as $route) {
+            $this->assertFalse(\Illuminate\Support\Facades\Route::has($route));
+        }
+
+        $this->actingAs($other)->deleteJson(route('wishlist.destroy', $item))->assertForbidden();
+        $this->assertTrue($owner->wishlistItems()->active()->whereKey($item->id)->exists());
+        $this->actingAs($owner)->from(route('wishlist.index'))
+            ->delete(route('wishlist.destroy', $item))->assertRedirect(route('wishlist.index'));
+        $this->assertFalse($owner->wishlistItems()->active()->whereKey($item->id)->exists());
     }
 
-    public function test_private_collection_link_is_denied_even_to_followers(): void
+    public function test_private_legacy_wishes_are_hidden_even_from_followers(): void
     {
         $this->withoutVite();
-        $owner = $this->person();
+        $this->withSession(['locale' => 'en']);
+        $owner = $this->person(['wishlist_visibility' => 'public']);
         $follower = $this->person();
         $follower->following()->attach($owner->id);
-        $this->actingAs($owner)->post(route('wishlist.collections.store'), ['name' => 'Private list']);
-        $list = WishlistCollection::where('user_id', $owner->id)->firstOrFail();
-        $this->patch(route('wishlist.collections.update', $list), ['name' => 'Private list', 'visibility' => 'private'])->assertSessionHasNoErrors();
-        $url = route('profiles.show', ['user' => $owner, 'collection' => $list->id]);
-        $this->get($url)->assertOk();
-        $this->actingAs($follower)->get($url)->assertNotFound();
+        $private = $this->product(['name' => 'QA private legacy wish']);
+        $public = $this->product(['name' => 'QA public wish']);
+        $list = new WishlistCollection(['name' => 'Private legacy list', 'visibility' => 'private']);
+        $list->user_id = $owner->id;
+        $list->save();
+        $owner->wishlistItems()->create(['product_id' => $private->id])
+            ->forceFill(['wishlist_collection_id' => $list->id, 'quantity' => 2])->save();
+        $owner->wishlistItems()->create(['product_id' => $public->id]);
+
+        $url = route('profiles.wishlist', ['user' => $owner->username]);
+        $this->get($url)->assertOk()->assertSee($public->name)->assertDontSee($private->name);
+        $this->actingAs($follower)->get($url)
+            ->assertOk()->assertSee($public->name)->assertDontSee($private->name);
+        $this->actingAs($owner)->get(route('wishlist.index'))
+            ->assertOk()->assertSee($public->name)->assertSee($private->name);
     }
 
     public function test_reservation_is_exclusive_and_only_reserver_can_cancel(): void

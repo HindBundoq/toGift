@@ -20,13 +20,14 @@ class HomeController extends Controller
     public function index(Request $request, PersonalHomeFeed $feed, SmartRecommendations $recommendations, PeopleRecommendations $people, HomeOccasions $occasions, HomeFeaturedProducts $featuredProducts): View
     {
         $user = $request->user();
+        $personal = $user?->isPersonal();
 
         return view('pages.public.home', [
             'recommendations' => $user?->isPersonal() ? $recommendations->for($user) : collect(),
             'suggestedPeople' => $user?->isPersonal() ? $people->for($user, 8) : collect(),
             'activity' => $user?->isPersonal() ? $feed->for($user) : null,
             'occasions' => $occasions->forToday(),
-            'featured' => $featuredProducts->forHomepage(),
+            'featured' => $personal ? collect() : $featuredProducts->forHomepage(),
             'stores' => Store::selling()->withCount(['products' => fn ($q) => $q->available()])->latest('approved_at')->take(4)->get(),
             'homeStats' => $user === null ? [
                 'Wishlists created' => WishlistCollection::count() + WishlistItem::whereNull('wishlist_collection_id')->distinct()->count('user_id'),

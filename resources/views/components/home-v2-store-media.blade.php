@@ -6,7 +6,9 @@
     $cover = 'images/stores/covers/'.$store->slug.'.webp';
 @endphp
 <span class="home-v2-store-media">
-    @if($approved)
+    @if($store->cover_path)
+        <img src="{{ \App\Support\StoreMedia::cover($store) }}" alt="" width="800" height="450" loading="lazy" decoding="async">
+    @elseif($approved)
         <img src="{{ asset('images/home-v2/tiles/store-'.$store->slug.'.webp') }}" alt="" width="{{ $photoWidth }}" height="{{ $photoHeight }}" loading="lazy" decoding="async">
     @elseif(is_file(public_path($cover)))
         <img src="{{ asset($cover) }}" alt="" width="800" height="450" loading="lazy" decoding="async">

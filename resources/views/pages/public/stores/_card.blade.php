@@ -1,10 +1,6 @@
 @php
-    $coverPaths = [
-        'images/stores/covers/'.$store->slug.'.webp',
-        'images/home-v2/tiles/store-'.$store->slug.'.webp',
-    ];
-    $cover = collect($coverPaths)->first(fn ($path) => is_file(public_path($path)));
-    $logo = $store->logoUrl();
+    $cover = \App\Support\StoreMedia::cover($store);
+    $logo = \App\Support\StoreMedia::logo($store);
     $rating = $store->store_rating ?? null;
     $reviewCount = (int) ($store->store_review_count ?? 0);
 @endphp
@@ -12,7 +8,7 @@
     <span class="store-gallery-card__visual">
         <span class="store-gallery-card__cover">
             @if($cover)
-                <img src="{{ asset($cover) }}" alt="" width="800" height="500" loading="lazy" decoding="async">
+                <img src="{{ $cover }}" alt="" width="800" height="500" loading="lazy" decoding="async">
             @else
                 <span class="store-gallery-card__placeholder" aria-hidden="true">
                     <i class="bi bi-shop-window"></i>

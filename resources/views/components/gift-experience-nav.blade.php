@@ -1,5 +1,5 @@
 <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="{{ __('Gift tools') }}">
-    @php($tools = ['gift-finder.index' => ['Gift Finder', 'gift'], 'gift-comparison.index' => ['Compare gifts', 'columns-gap']])
+    @php($tools = ['gift-finder.index' => ['Gift Finder', 'gift']])
     @if(auth()->user()?->isPersonal())
         @php($tools['gift-planner.index'] = ['Gift Planner', 'calendar-heart'])
     @endif

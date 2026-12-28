@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Occasion;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\HomeOccasions;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class OccasionController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, HomeOccasions $homeOccasions): View
     {
         $seasons = config('occasions.featured');
         $occasions = Occasion::active()->public()->whereIn('slug', $seasons)->get();
@@ -24,16 +25,12 @@ class OccasionController extends Controller
             })
             ->values();
 
-        // Highlight the closest upcoming dated occasion. Keep undated ones browsable.
-        $highlight = $public->filter(fn (Occasion $occasion) => $occasion->nextDate() !== null)
-            ->sortBy(fn (Occasion $occasion) => $occasion->nextDate()->timestamp)
-            ->first() ?? $public->first();
-
         $filter = $request->validate(['season' => ['nullable', 'string', 'max:80']]);
-        $selected = $public->firstWhere('slug', $filter['season'] ?? null) ?? $highlight;
+        // A deliberate card choice is always browsable, even outside its shopping window.
+        $selected = $public->firstWhere('slug', $filter['season'] ?? null)
+            ?? $homeOccasions->inSeason($public)->first();
         $gifts = collect();
         $stores = collect();
-        $latest = collect();
 
         if ($selected) {
             $gifts = $selected->products()->available()->with(['store', 'category'])
@@ -47,19 +44,13 @@ class OccasionController extends Controller
                 ->orderByDesc('products_count')->take(4)->get();
         }
 
-        // Never present unrelated gifts as gifts for the selected occasion.
-        if ($gifts->isEmpty()) {
-            $latest = Product::available()->with(['store', 'category'])->latest()->take(4)->get();
-        }
-
         return view('pages.public.occasions', [
             'public' => $public,
             'selected' => $selected,
             'gifts' => $gifts,
             'stores' => $stores,
-            'latest' => $latest,
             'wishedIds' => $request->user()?->isPersonal()
-                ? $request->user()->wishlistItems()->active()->whereIn('product_id', $gifts->concat($latest)->pluck('id'))->pluck('product_id')->all()
+                ? $request->user()->wishlistItems()->active()->whereIn('product_id', $gifts->pluck('id'))->pluck('product_id')->all()
                 : [],
         ]);
     }

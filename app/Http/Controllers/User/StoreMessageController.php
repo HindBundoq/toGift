@@ -14,7 +14,7 @@ class StoreMessageController extends Controller
     {
         $user = $request->user();
         abort_unless($user->isPersonal() && $user->is_active, 403);
-        abort_unless($store->isApproved() && $store->owner?->is_active && $store->owner->isVendor(), 404);
+        abort_unless($store->acceptsCustomerMessages() && $store->owner_id !== $user->id, 404);
         return DB::table('store_messages')->where('store_id', $store->id)->where('customer_id', $user->id);
     }
     public function show(Request $request, Store $store, Conversations $conversations)

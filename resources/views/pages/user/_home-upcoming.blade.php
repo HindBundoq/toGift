@@ -1,11 +1,10 @@
-<section class="home-v2-inner home-personal-section home-upcoming" aria-labelledby="upcoming-title">
+<section class="personal-bento__panel home-upcoming" aria-labelledby="upcoming-title">
     <div class="home-v2-heading">
-        <h2 id="upcoming-title">{{ __('Upcoming occasions') }}</h2>
-        <a class="home-v2-link" href="{{ route('user-occasions.index') }}">{{ __('My occasions') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <h2 id="upcoming-title">{{ __('Friends’ upcoming occasions') }}</h2>
     </div>
     <div class="home-upcoming__grid">
-        @foreach($upcoming as $o)
-            <a href="{{ route('profiles.show', $o['uo']->user) }}" class="account-upcoming__row">
+        @foreach($upcoming->take(3) as $o)
+            <a href="{{ route('profiles.wishlist', ['user' => $o['uo']->user->username]) }}" class="account-upcoming__row">
                 <span class="account-date">
                     <small>{{ $o['next']->locale(app()->getLocale())->translatedFormat('M') }}</small>
                     <strong>{{ $o['next']->format('j') }}</strong>

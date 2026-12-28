@@ -12,20 +12,27 @@ class HomeOccasions
 {
     public function forToday(): Collection
     {
-        // A plain date, so it compares cleanly with the stored occasion dates.
-        $today = Carbon::parse(now(config('occasions.timezone'))->toDateString());
         $priority = array_flip(config('occasions.featured'));
         $dated = Occasion::active()->public()->whereIn('slug', array_keys($priority))->get();
 
-        $inSeason = $dated
-            ->map(fn (Occasion $occasion) => [$occasion, $this->seasonDate($occasion, $today)])
-            ->filter(fn (array $season) => $season[1] !== null)
-            ->sortBy(fn (array $season) => $season[1]->timestamp)
-            ->map(fn (array $season) => $season[0]);
+        $inSeason = $this->inSeason($dated);
 
         $remaining = $dated->whereNotIn('id', $inSeason->pluck('id'))->sortBy(fn (Occasion $occasion) => $priority[$occasion->slug]);
 
         return $inSeason->concat($remaining)->take(6)->values();
+    }
+
+    // Shared by the home and occasions pages. Excludes events outside their shopping window.
+    public function inSeason(Collection $occasions): Collection
+    {
+        $today = Carbon::parse(now(config('occasions.timezone'))->toDateString());
+
+        return $occasions
+            ->map(fn (Occasion $occasion) => [$occasion, $this->seasonDate($occasion, $today)])
+            ->filter(fn (array $season) => $season[1] !== null)
+            ->sortBy(fn (array $season) => $season[1]->timestamp)
+            ->map(fn (array $season) => $season[0])
+            ->values();
     }
 
     // The occasion date whose shopping window includes today, or null.

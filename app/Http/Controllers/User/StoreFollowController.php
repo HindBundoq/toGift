@@ -13,7 +13,7 @@ class StoreFollowController extends Controller
     public function store(Request $request, Store $store): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user->isPersonal() && $user->is_active, 403);
+        abort_unless($user->isPersonal() && $user->is_active && $store->owner_id !== $user->id, 403);
         abort_unless($store->isApproved(), 404);
 
         // The composite key and insertOrIgnore make repeated clicks safe.

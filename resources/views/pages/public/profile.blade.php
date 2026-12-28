@@ -70,13 +70,6 @@
         <div class="row g-4">
             <div class="col-lg-8" id="profile-wishes">
                 <h2 class="h4 mb-3">{{ $isOwner ? __('Your wishlist') : __(":name's wishlist", ['name' => $profile->first_name]) }}</h2>
-                <nav class="d-flex flex-wrap gap-2 mb-3">
-                    <a class="btn btn-light" href="{{ route('profiles.show', $profile) }}">{{ __('All wishes') }}</a>
-                    @if($defaultVisible)<a class="btn btn-light" href="{{ route('profiles.show', [$profile, 'collection' => 'default']) }}">{{ __('Default list') }}</a>@endif
-                    @foreach($visibleCollections as $collection)
-                        <a class="btn btn-light" href="{{ route('profiles.show', [$profile, 'collection' => $collection->id]) }}">{{ $collection->name }}</a>
-                    @endforeach
-                </nav>
                 @if(! $canView)
                     <x-empty icon="lock" :title="__('Only followers can see this wishlist')" :text="__('Follow :name to see what they\'re wishing for.', ['name' => $profile->first_name])" />
                 @elseif($items->isEmpty())

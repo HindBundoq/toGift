@@ -16,7 +16,9 @@ class DashboardController extends Controller
         $range = $stats->range($request->string('range')->toString());
         $statistics = null;
         $recentOrders = collect();
-        $lowStock = 0;
+        $stockCounts = ['healthy' => 0, 'low' => 0, 'out' => 0];
+        $productCount = 0;
+        $followers = 0;
 
         if ($store->isApproved()) {
             $statistics = $stats->forStore($store, $range);
@@ -25,12 +27,20 @@ class DashboardController extends Controller
             })->whereIn('status', ['paid', 'preparing', 'ready', 'out_for_delivery', 'delivered'])
                 ->whereNotNull('paid_at')->with('product:id,name')->latest('paid_at')->limit(5)
                 ->get(['id', 'product_id', 'product_price', 'status', 'paid_at']);
-            $lowStock = $store->products()->where('status', 'active')->where('stock', '<=', 5)->count();
+            $active = $store->products()->where('status', 'active');
+            $stockCounts = [
+                'healthy' => (clone $active)->where('stock', '>', 5)->count(),
+                'low' => (clone $active)->whereBetween('stock', [1, 5])->count(),
+                'out' => (clone $active)->where('stock', 0)->count(),
+            ];
+            $productCount = $store->products()->count();
+            $followers = $store->followers()->count();
         }
 
         return view('pages.vendor.dashboard', [
             'store' => $store, 'range' => $range, 'stats' => $statistics,
-            'recentOrders' => $recentOrders, 'lowStock' => $lowStock,
+            'recentOrders' => $recentOrders, 'lowStock' => $stockCounts['low'] + $stockCounts['out'],
+            'stockCounts' => $stockCounts, 'productCount' => $productCount, 'followers' => $followers,
         ]);
     }
 }

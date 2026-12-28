@@ -104,6 +104,12 @@ class Product extends Model
     // The first URL is the main photo.
     public function photoUrls(): array
     {
+        // An explicit seller upload must take priority over a legacy slug-based image.
+        if ($this->image_path && ! str_starts_with($this->image_path, 'demo/')
+            && Storage::disk('public')->exists($this->image_path)) {
+            return [ImageStore::url($this->image_path)];
+        }
+
         $uploaded = 'products/'.$this->slug.'.webp';
 
         if (Storage::disk('public')->exists($uploaded)) {

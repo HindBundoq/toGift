@@ -29,7 +29,7 @@ class SubscriptionController extends Controller
         $store = $request->user()->store;
 
         if (! $store->isApproved()) {
-            return back()->with('error', 'Your store must be approved before you can subscribe.');
+            return back()->with('error', __('owner_operations.renew_approval'));
         }
 
         try {
@@ -37,7 +37,7 @@ class SubscriptionController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->with('error', 'Payment could not start. Check the Stripe test keys and try again.');
+            return back()->with('error', __('owner_operations.payment_start_failed'));
         }
 
         return redirect()->away($payment->checkout_url);
@@ -53,7 +53,7 @@ class SubscriptionController extends Controller
 
         return redirect()->route('vendor.subscription')->with(
             $payment->fresh()->status === 'paid' ? 'success' : 'error',
-            $payment->fresh()->status === 'paid' ? 'Thank you! Your subscription is renewed.' : 'We are still confirming your payment. Refresh in a moment.'
+            $payment->fresh()->status === 'paid' ? __('owner_operations.payment_success') : __('owner_operations.payment_confirming')
         );
     }
 }

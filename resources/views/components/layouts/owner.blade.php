@@ -8,28 +8,23 @@
 </head>
 <body>
 <div class="dash owner-dashboard" data-dash>
-    <aside class="dash-sidebar owner-sidebar">
-        <a href="{{ route('vendor.dashboard') }}" class="owner-brand"><x-logo light :size="42" /></a>
+    <aside class="dash-sidebar owner-sidebar" aria-label="{{ __('owner_operations.vendor_navigation') }}">
+        <a href="{{ route('vendor.dashboard') }}" class="owner-brand"><x-logo :size="34" /></a>
         @php
             $links = [
                 ['title', 'vendor.dashboard', 'grid'],
                 ['store', 'vendor.store.edit', 'shop'],
                 ['products', 'vendor.products.index', 'box-seam'],
-                ['inventory', null, 'boxes'],
                 ['orders', 'vendor.orders.index', 'clipboard-check'],
-                ['reviews', null, 'star'],
-                ['analytics', null, 'bar-chart-line'],
-                ['assistant', null, 'stars'],
-                ['website', null, 'globe'],
+                ['inbox', 'vendor.inbox', 'chat-dots'],
                 ['subscription', 'vendor.subscription', 'credit-card'],
                 ['settings', 'profile.edit', 'gear'],
             ];
         @endphp
         @foreach($links as [$label, $routeName, $icon])
-            @if($routeName && ($store->isApproved() || !in_array($label, ['products', 'orders'])))
-                <a class="dash-link @if(request()->routeIs($routeName === 'vendor.products.index' ? 'vendor.products.*' : $routeName)) active @endif" href="{{ route($routeName) }}" title="{{ __('owner.'.$label) }}"><i class="bi bi-{{ $icon }}"></i><span class="dash-label">{{ __('owner.'.$label) }}</span></a>
-            @else
-                <span class="dash-link owner-disabled" aria-disabled="true"><i class="bi bi-{{ $icon }}"></i><span class="dash-label">{{ __('owner.'.$label) }} <small>{{ __('owner.soon') }}</small></span></span>
+            @if($routeName && ($store->isApproved() || !in_array($label, ['products', 'orders', 'inbox'])))
+                @php($active = request()->routeIs($routeName === 'vendor.products.index' ? 'vendor.products.*' : $routeName))
+                <a class="dash-link @if($active) active @endif" @if($active) aria-current="page" @endif href="{{ route($routeName) }}" title="{{ __('owner.'.$label) }}"><i class="bi bi-{{ $icon }}"></i><span class="dash-label">{{ __('owner.'.$label) }}</span></a>
             @endif
         @endforeach
         <div class="mt-auto">

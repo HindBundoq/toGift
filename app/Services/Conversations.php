@@ -26,7 +26,7 @@ class Conversations
             ->selectRaw('store_id, MAX(id) as latest_id')->groupBy('store_id');
         $storeThreads = Store::query()->joinSub($storePeers, 'peers', 'stores.id', '=', 'peers.store_id')
             ->join('store_messages as latest', 'latest.id', '=', 'peers.latest_id')
-            ->where('stores.status', 'approved')->whereHas('owner', fn ($q) => $q->where('is_active', true)->where('role', 'vendor'))
+            ->where('stores.status', 'approved')->whereHas('owner', fn ($q) => $q->where('is_active', true)->whereIn('role', ['vendor', 'user']))
             ->selectRaw("'store' as kind, stores.id as peer_id, latest.body, latest.created_at, latest.id as latest_id")
             ->toBase();
 

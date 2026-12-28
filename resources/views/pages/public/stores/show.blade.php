@@ -1,13 +1,10 @@
 <x-layouts.app :title="$store->name">
     @php
-        $logo = $store->logoUrl();
-        $cover = 'images/stores/covers/'.$store->slug.'.webp';
-        $existingPhoto = 'images/home-v2/tiles/store-'.$store->slug.'.webp';
-        $coverUrl = is_file(public_path($cover)) ? asset($cover)
-            : (is_file(public_path($existingPhoto)) ? asset($existingPhoto) : null);
+        $logo = \App\Support\StoreMedia::logo($store);
+        $coverUrl = \App\Support\StoreMedia::cover($store);
         $viewer = auth()->user();
-        $canMessage = $viewer?->isPersonal() && $viewer->is_active
-            && $store->owner?->is_active && $store->owner->isVendor();
+        $canFollow = $viewer?->isPersonal() && $viewer->is_active && $viewer->id !== $store->owner_id;
+        $canMessage = $canFollow && $store->acceptsCustomerMessages();
     @endphp
 
     <div class="container container-wide discover-page store-profile">
@@ -54,7 +51,7 @@
                     </div>
                 </div>
                 <div class="store-profile__actions">
-                    @if($viewer?->isPersonal() && $viewer->is_active)
+                    @if($canFollow)
                         <form class="store-profile__follow-form" method="POST" action="{{ route($isFollowing ? 'stores.unfollow' : 'stores.follow', $store) }}">
                             @csrf
                             @if($isFollowing)

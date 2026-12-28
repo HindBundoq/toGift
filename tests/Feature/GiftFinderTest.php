@@ -17,7 +17,9 @@ class GiftFinderTest extends TestCase
         $this->product(['price' => '5.000', 'stock' => 0]);
 
         $this->get(route('gift-finder.index', ['find' => 1, 'max' => 15]))
-            ->assertOk()->assertViewHas('products', fn ($products) => $products->pluck('id')->all() === [$match->id]);
+            ->assertOk()
+            ->assertSee(route('gift-finder.index'), false)
+            ->assertViewHas('products', fn ($products) => $products->pluck('id')->all() === [$match->id]);
     }
 
     public function test_finder_rejects_negative_budget(): void

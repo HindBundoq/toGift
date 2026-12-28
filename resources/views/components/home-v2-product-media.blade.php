@@ -28,10 +28,10 @@
     $available = fn ($file) => $file && !str_starts_with($file, 'demo/')
         && \Illuminate\Support\Facades\Storage::disk('public')->exists($file)
         && is_file(public_path('storage/'.$file));
-    $url = $available($catalog) ? \App\Support\ImageStore::url($catalog)
-        : ($available($path) ? \App\Support\ImageStore::url($path) : null);
+    $url = $available($path) ? \App\Support\ImageStore::url($path)
+        : ($available($catalog) ? \App\Support\ImageStore::url($catalog) : null);
 
-    if (!$url && $photo && is_file(public_path('images/home-v2/tiles/product-'.$photo.'.webp'))) {
+    if (!$url && $photo && $path && str_starts_with($path, 'demo/') && is_file(public_path('images/home-v2/tiles/product-'.$photo.'.webp'))) {
         $url = asset('images/home-v2/tiles/product-'.$photo.'.webp');
     }
     $url ??= $product->demoPhotoUrls()[0] ?? null;

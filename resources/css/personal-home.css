@@ -1,0 +1,75 @@
+/* Signed-in home is a social dashboard, independent of the guest hero. */
+.home-v2--personal .home-personal { --personal-gap: clamp(.9rem, 2vw, 1.5rem); padding-block: .5rem 3rem; }
+.home-v2--personal .home-personal .home-v2-heading h2 { font-size: clamp(1.15rem, 1.7vw, 1.45rem); letter-spacing: -.025em; }
+.personal-news { padding-block: .6rem 1rem; }
+.personal-news__track { border-radius: 22px; overflow: hidden; }
+.personal-news__slide {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); height: clamp(210px, 20vw, 290px);
+    background: #f5e1de; color: #531b30; overflow: hidden;
+}
+.personal-news__slide[hidden] { display: none; }
+.personal-news.is-ready .personal-news__slide:not([hidden]) { animation: personal-news-enter .32s ease-out both; }
+@keyframes personal-news-enter { from { opacity: .45; } to { opacity: 1; } }
+.personal-news__slide--store { background: #e3eee6; color: #244b3e; }
+.personal-news__slide--wishlist { background: #f1e1e5; color: #661632; }
+.personal-news__copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 3.5vw, 3rem); gap: .65rem; }
+.personal-news__detail { font-size: .9rem; font-weight: 600; }
+.personal-news__copy h2 { font-size: clamp(1.6rem, 3vw, 2.65rem); margin: 0; color: inherit; font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.personal-news__action { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; color: white; border-radius: 999px; background: #851c40; padding: .7rem 1.1rem; font-weight: 650; font-size: .9rem; margin-top: .3rem; }
+.personal-news__action:hover { background: #64142e; color: white; }
+.personal-news__media { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 0; }
+.personal-news__media > img, .personal-news__media > span, .personal-news__media > span img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.personal-news__media > span, .personal-news__media > img { position: absolute; inset: 0; }
+.personal-news__media > .bi { font-size: 5rem; }
+.personal-news__controls { display:flex; justify-content:center; gap:.4rem; align-items:center; margin-top:.6rem; }
+.personal-news__controls[hidden] { display:none; }
+.personal-news__controls button { display:grid; place-items:center; border:0; background:transparent; border-radius:50%; color:#851c40; width:34px; height:34px; }
+.personal-news__controls button:hover { background:#f5dfe7; }
+.personal-news__controls .personal-news__dot { width:27px; height:34px; }
+.personal-news__dot::before { content:""; display:block; width:8px; height:8px; border-radius:999px; background:#c8a1af; transition:width .2s ease, background .2s ease; }
+.personal-news__dot[aria-current=true]::before { width:22px; background:#851c40; }
+.personal-news :focus-visible, .personal-bento :focus-visible, .personal-friend-wish :focus-visible { outline:2px solid #851c40; outline-offset:3px; }
+.personal-bento { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; padding-block:.6rem 1rem; align-items:start; }
+.personal-bento:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
+.personal-bento__panel { border:1px solid #eadde1; background:#fff; border-radius:20px; padding:clamp(.9rem,2vw,1.4rem); min-width:0; }
+.personal-bento__panel--group { background:#fdf5f7; }
+.personal-bento__panel .home-upcoming__grid { grid-template-columns:1fr; gap:.6rem; }
+.personal-bento__panel .account-upcoming__row { padding:.65rem; background:#fbf7f4; }
+.personal-bento:has(> :only-child) .home-upcoming__grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); }
+.personal-group-list { display:grid; grid-template-columns:1fr; gap:.7rem; }
+.personal-bento:has(> :only-child) .personal-group-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); }
+.personal-group { display:grid; gap:.5rem; border:1px solid #ecdce2; border-radius:15px; padding:.8rem; color:#2c2025; text-decoration:none; background:white; transition:box-shadow .18s ease; min-width:0; }
+.personal-group:hover { color:#2c2025; box-shadow:0 5px 16px #851c4014; }
+.personal-group__top { display:flex; align-items:center; gap:.7rem; }
+.personal-group__image { flex-shrink:0; width:64px; aspect-ratio:1; border-radius:10px; overflow:hidden; background:#f5ece5; }
+.personal-group__image img { width:100%; height:100%; object-fit:cover; }
+.personal-group__identity { display:grid; gap:.15rem; min-width:0; overflow-wrap:anywhere; }
+.personal-group__identity > span { color:#6d6065; font-size:.83rem; }
+.personal-group__near { color:#28704d; font-weight:700; font-size:.72rem; }
+.personal-group__amount { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; font-size:.85rem; color:#685960; }
+.personal-group__amount strong { color:#851c40; }
+.personal-group progress { width:100%; height:8px; accent-color:#851c40; }
+.personal-group__bottom { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.45rem; }
+.personal-group__cta { color:#851c40; font-weight:700; font-size:.83rem; }
+.personal-friend-wish { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:.9rem; min-width:0; border:1px solid #eadde1; border-radius:18px; background:#fff; padding:.75rem; transition:box-shadow .2s ease, border-color .2s ease; }
+.personal-friend-wish:hover { border-color:#d4aebc; box-shadow:0 6px 18px #851c4010; }
+.personal-friend-wish__image { display:block; align-self:start; aspect-ratio:1; overflow:hidden; border-radius:12px; background:#f7eee8; }
+.personal-friend-wish__image img { width:100%; height:100%; object-fit:cover; }
+.personal-friend-wish__body { display:flex; flex-direction:column; gap:.35rem; min-width:0; align-items:flex-start; }
+.personal-friend-wish__person { display:flex; align-items:center; gap:.45rem; font-size:.91rem; color:#2d2026; font-weight:650; text-decoration:none; overflow-wrap:anywhere; }
+.personal-friend-wish__title { font-weight:650; color:#382a30; text-decoration:none; line-height:1.3; overflow-wrap:anywhere; }
+.personal-friend-wish__title:hover, .personal-friend-wish__person:hover { color:#851c40; }
+.personal-friend-wish__price { color:#851c40; margin-top:auto; }
+.personal-friend-wish__actions { display:flex; align-items:center; gap:.4rem; margin-top:.3rem; }
+.personal-friend-wish__actions .btn { font-size:.82rem; padding:.5rem .85rem; border-radius:999px; }
+.personal-friend-wish__more { display:grid; place-items:center; width:37px; height:37px; border:1px solid #eadde1; background:#fff; border-radius:50%; color:#851c40; }
+.personal-friend-wish__more:hover { background:#f5dfe7; }
+@media (max-width:767.98px) { .personal-bento { grid-template-columns:1fr; } }
+@media (max-width:575.98px) {
+    .personal-news__slide { height:210px; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+    .personal-news__copy { padding:.9rem; gap:.5rem; }
+    .personal-news__copy h2 { font-size:1.3rem; }
+    .personal-news__action { padding:.55rem .75rem; font-size:.78rem; }
+    .personal-friend-wish { gap:.65rem; padding:.6rem; }
+}
+@media (prefers-reduced-motion:reduce) { .personal-news *, .personal-group, .personal-friend-wish { transition:none !important; animation:none !important; } }

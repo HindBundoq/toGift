@@ -3,7 +3,7 @@
         @if(session($key) && session($key) !== 'verification-link-sent')
             <div class="toast glass border-0" role="{{ $key === 'error' ? 'alert' : 'status' }}" data-autoshow>
                 <div class="toast-body d-flex align-items-start gap-2">
-                    <i class="bi bi-{{ $icon }} {{ $color }} fs-5" aria-hidden="true"></i>
+                    <i class="bi bi-{{ $key === 'success' && session('wishlist_added') ? 'heart-fill text-cherry wishlist-heart-pop' : $icon.' '.$color }} fs-5" aria-hidden="true"></i>
                     <span class="flex-grow-1 fw-medium">{{ __(session($key)) }}</span>
                     <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="{{ __('Close') }}"></button>
                 </div>

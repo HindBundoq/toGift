@@ -1,5 +1,6 @@
-<x-layouts.app :hero-nav="true" nav-tone="dark">
+<x-layouts.app :hero-nav="!(auth()->user()?->isPersonal())" nav-tone="dark">
     <div class="home-v2 {{ auth()->user()?->isPersonal() ? 'home-v2--personal' : '' }}" style="--home-hero-image: url('{{ asset('images/home-v2/hero.jpg') }}');">
+    @unless(auth()->user()?->isPersonal())
     {{-- Video hero: the neutral surface is the fallback when no video is installed. --}}
     <section class="hero" aria-labelledby="hero-title">
         <div class="wishly-hero" data-nav-hero>
@@ -33,9 +34,11 @@
 
     </section>
 
+    @endunless
+
     @if(auth()->user()?->isPersonal())
         @include('pages.user._home-personal')
-    @endif
+    @else
 
     @guest
         <section class="home-v2-story" id="how-it-works-title" aria-labelledby="home-journey-heading">
@@ -157,6 +160,7 @@
                 </div>
             </div>
         </section>
+    @endif
     @endif
     </div>
 </x-layouts.app>

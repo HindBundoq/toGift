@@ -10,13 +10,14 @@ return [
     // The homepage works out "today" in this timezone.
     'timezone' => 'Asia/Amman',
 
-    // Homepage shopping window for a dated occasion: days before and after its date.
+    // Shopping window for a dated occasion: days before and after its date.
     'season_windows' => [
         'default' => ['before' => 30, 'after' => 0],
         'christmas' => ['before' => 45, 'after' => 0],
-        'ramadan' => ['before' => 21, 'after' => 29],
+        'ramadan' => ['before' => 45, 'after' => 29],
         'eid-al-fitr' => ['before' => 21, 'after' => 2],
         'eid-al-adha' => ['before' => 21, 'after' => 3],
+        'independence-day' => ['before' => 21, 'after' => 0],
         'graduation-season' => ['before' => 30, 'after' => 60],
     ],
 

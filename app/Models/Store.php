@@ -15,7 +15,7 @@ class Store extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'logo_path', 'description', 'phone', 'governorate', 'address', 'document_path'];
+    protected $fillable = ['name', 'slug', 'logo_path', 'cover_path', 'description', 'phone', 'governorate', 'address', 'document_path'];
 
     protected function casts(): array
     {
@@ -84,6 +84,12 @@ class Store extends Model
     public function isApproved(): bool
     {
         return $this->status === 'approved';
+    }
+
+    public function acceptsCustomerMessages(): bool
+    {
+        return $this->isApproved() && $this->owner?->is_active
+            && ($this->owner->isVendor() || $this->owner->isPersonal());
     }
 
     public function hasActiveSubscription(): bool

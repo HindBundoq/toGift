@@ -65,17 +65,17 @@ class DiscoverGiftsTest extends TestCase
             ->assertSee(route('wishlist.store', $product), false);
     }
 
-    public function test_discover_paginates_nine_gifts_and_preserves_filters(): void
+    public function test_discover_paginates_twelve_gifts_and_preserves_filters(): void
     {
         $this->withoutVite();
 
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 13; $i++) {
             $this->product();
         }
 
         $first = $this->get(route('products.index', ['q' => 'Gift', 'sort' => 'newest']))
             ->assertOk()
-            ->assertViewHas('products', fn ($products) => $products->count() === 9 && $products->total() === 10)
+            ->assertViewHas('products', fn ($products) => $products->count() === 12 && $products->total() === 13)
             ->assertSee('discover-page-pagination__control', false)
             ->assertSee('rel="next"', false);
 
@@ -106,13 +106,13 @@ class DiscoverGiftsTest extends TestCase
     {
         $this->withoutVite();
         $category = \App\Models\Category::create(['name' => 'Flowers', 'slug' => 'flowers', 'is_active' => true]);
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 13; $i++) {
             $this->product(['category_id' => $category->id]);
         }
 
         $response = $this->get(route('products.index', ['category' => 'flowers']))
             ->assertOk()
-            ->assertViewHas('products', fn ($products) => $products->count() === 9 && $products->total() === 10)
+            ->assertViewHas('products', fn ($products) => $products->count() === 12 && $products->total() === 13)
             ->assertSee('Page 1 of 2');
 
         $this->assertStringContainsString('category=flowers', $response->viewData('products')->nextPageUrl());

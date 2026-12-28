@@ -61,9 +61,6 @@ class OccasionBrowsingTest extends TestCase
         $this->get(route('occasions.index', ['season' => 'graduation-season']))->assertOk()
             ->assertViewHas('public', fn ($occasions) => $occasions->pluck('slug')->all() === $expected)
             ->assertViewHas('gifts', fn ($gifts) => $gifts->contains('id', $product->id))
-            ->assertSee('data-occasion-track', false)
-            ->assertSee('data-occasion-prev', false)
-            ->assertSee('data-occasion-next', false)
             ->assertSee('aria-current="true"', false)
             ->assertSee('occasion-grid', false)
             ->assertDontSee('data-occasion-search', false);
@@ -85,13 +82,57 @@ class OccasionBrowsingTest extends TestCase
             ->assertDontSee(route('products.index', ['occasion' => 'new-year']), false);
     }
 
-    public function test_auth_password_fields_have_independent_visibility_controls(): void
+    public function test_occasion_picks_only_appear_in_season_or_after_an_explicit_choice(): void
+    {
+        $this->withoutVite();
+        $christmas = $this->occasion('Christmas', 'christmas', date: '2000-12-25', recurring: true);
+
+        $this->travelTo(Carbon::parse('2026-10-01 09:00:00', 'Asia/Amman'));
+        $this->get(route('occasions.index'))->assertOk()
+            ->assertViewHas('selected', fn ($selected) => $selected === null)
+            ->assertDontSee('id="occasion-gifts"', false);
+
+        $this->get(route('occasions.index', ['season' => 'christmas']))->assertOk()
+            ->assertViewHas('selected', fn ($selected) => $selected->id === $christmas->id)
+            ->assertSee('id="occasion-gifts"', false)
+            ->assertSee('Explore gifts')
+            ->assertDontSee('View all gifts')
+            ->assertDontSee('Shop by budget');
+
+        $this->travelTo(Carbon::parse('2026-12-01 09:00:00', 'Asia/Amman'));
+        $this->get(route('occasions.index'))->assertOk()
+            ->assertViewHas('selected', fn ($selected) => $selected->id === $christmas->id)
+            ->assertSee('id="occasion-gifts"', false);
+
+        $this->travelTo(Carbon::parse('2026-12-26 09:00:00', 'Asia/Amman'));
+        $this->get(route('occasions.index'))->assertOk()
+            ->assertViewHas('selected', fn ($selected) => $selected === null)
+            ->assertDontSee('id="occasion-gifts"', false);
+    }
+
+    public function test_ramadan_is_featured_before_and_during_the_season(): void
+    {
+        $this->withoutVite();
+        $ramadan = $this->occasion('Ramadan', 'ramadan', date: '2027-02-08');
+
+        foreach (['2026-12-28', '2027-02-15'] as $date) {
+            $this->travelTo(Carbon::parse($date.' 09:00:00', 'Asia/Amman'));
+            $this->assertTrue(app(HomeOccasions::class)->inSeason(collect([$ramadan]))->contains('id', $ramadan->id));
+            $this->get(route('occasions.index'))->assertOk()
+                ->assertViewHas('selected', fn ($selected) => $selected->id === $ramadan->id);
+        }
+    }
+
+    public function test_auth_password_fields_have_visibility_controls(): void
     {
         $this->withoutVite();
 
         $this->get(route('register'))->assertOk()
             ->assertSee('aria-controls="f-password"', false)
-            ->assertSee('aria-controls="f-password_confirmation"', false);
+            ->assertSee('name="full_name"', false)
+            ->assertSee('data-password-rule="length"', false)
+            ->assertSee('data-password-rule="symbol"', false)
+            ->assertDontSee('name="password_confirmation"', false);
         $this->get(route('login'))->assertOk()
             ->assertSee('aria-controls="f-password"', false);
     }

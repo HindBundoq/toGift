@@ -15,6 +15,8 @@ import { initFeedbackForm } from './modules/feedback-form';
 import { initMessaging } from './modules/messaging';
 import { initNotifications } from './modules/notifications';
 import { initOccasionCarousel } from './modules/occasion-carousel';
+import { initHomeNews } from './modules/home-news';
+import { initWishlist } from './modules/wishlist';
 import { initOccasionMedia } from './modules/occasion-media';
 import { initProductGallery } from './modules/product-gallery';
 
@@ -49,6 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initOccasionCarousel();
     initProductGallery();
     initStoreSustainabilityTooltip();
+    initWishlist();
+    initHomeNews();
 });
 
 function initStoreSustainabilityTooltip() {

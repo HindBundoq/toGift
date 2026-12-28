@@ -20,6 +20,7 @@ Route::get('/stores', [Public\StoreController::class, 'index'])->name('stores.in
 Route::post('/feedback', Public\FeedbackController::class)->middleware('throttle:feedback')->name('feedback.store');
 Route::get('/stores/{store}', [Public\StoreController::class, 'show'])->name('stores.show');
 Route::get('/u/{user:username}', [Public\ProfileController::class, 'show'])->name('profiles.show');
+Route::get('/u/{user:username}/wishlist', [Public\ProfileController::class, 'wishlist'])->name('profiles.wishlist');
 Route::get('/u/{user:username}/followers', [Public\ProfileController::class, 'followers'])->name('profiles.followers');
 Route::get('/u/{user:username}/following', [Public\ProfileController::class, 'following'])->name('profiles.following');
 Route::get('/group-gifts/{groupGift}', [User\GroupGiftController::class, 'show'])->name('group-gifts.show');
@@ -43,10 +44,6 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/people', [User\PeopleController::class, 'index'])->middleware('throttle:60,1')->name('people.index');
     Route::resource('gift-planner', User\GiftPlanController::class)->parameters(['gift-planner' => 'giftPlan'])->only(['index', 'store', 'update', 'destroy']);
 
-    Route::post('/wishlist-collections', [User\WishlistController::class, 'createCollection'])->name('wishlist.collections.store');
-    Route::patch('/wishlist-collections/{collection}', [User\WishlistController::class, 'renameCollection'])->name('wishlist.collections.update');
-    Route::delete('/wishlist-collections/{collection}', [User\WishlistController::class, 'deleteCollection'])->name('wishlist.collections.destroy');
-    Route::patch('/wishlist-items/{item}', [User\WishlistController::class, 'updateItem'])->name('wishlist.items.update');
     Route::post('/wishlist-items/{item}/reserve', [User\ReservationController::class, 'store'])->name('wishlist.reserve');
     Route::delete('/wishlist-items/{item}/reserve', [User\ReservationController::class, 'destroy'])->name('wishlist.unreserve');
     Route::get('/wishlist', [User\WishlistController::class, 'index'])->name('wishlist.index');

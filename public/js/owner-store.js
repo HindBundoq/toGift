@@ -2,52 +2,64 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('store-profile-form');
     if (!form) return;
-    const name = document.getElementById('f-name');
-    const description = document.getElementById('f-description');
-    const governorate = document.getElementById('f-governorate');
-    const logo = document.getElementById('f-logo');
-    const documentInput = document.getElementById('f-document');
-    const images = form.querySelectorAll('[data-store-logo]');
-    const placeholders = form.querySelectorAll('[data-store-logo-placeholder]');
-    const originalLogo = images[0].getAttribute('src');
-    let objectUrl = null;
+    const byId = id => document.getElementById(id);
+    const name = byId('f-name');
+    const description = byId('f-description');
+    const fields = ['logo', 'cover', 'document'];
+    const originals = {};
+    const previews = {};
     let dirty = false;
 
+    ['logo', 'cover'].forEach(key => {
+        originals[key] = form.querySelector('[data-store-' + key + ']')?.getAttribute('src');
+    });
+
     function preview() {
-        document.getElementById('store-preview-name').textContent = name.value;
-        const output = document.getElementById('store-preview-description');
+        byId('store-preview-name').textContent = name.value;
+        const output = byId('store-preview-description');
         output.textContent = description.value.trim() || output.dataset.empty;
-        document.getElementById('store-description-count').textContent = description.value.length;
-        document.getElementById('store-preview-governorate').textContent = governorate.selectedOptions[0]?.textContent || '';
+        byId('store-description-count').textContent = Array.from(description.value).length;
+        const placeholder = form.querySelector('[data-store-logo-placeholder]');
+        if (placeholder) placeholder.textContent = Array.from(name.value.trim())[0] || '–';
     }
-    function showLogo(url) {
-        images.forEach(image => {
-            if (url) image.src = url;
-            else image.removeAttribute('src');
-            image.hidden = !url;
-        });
-        placeholders.forEach(item => item.hidden = !!url);
+    function showMedia(key, url) {
+        const image = form.querySelector('[data-store-' + key + ']');
+        const placeholder = form.querySelector('[data-store-' + key + '-placeholder]');
+        if (url) image.src = url;
+        else image.removeAttribute('src');
+        image.hidden = !url;
+        placeholder.hidden = !!url;
     }
-    function validateFile(input) {
+    function validateFile(key, input) {
         const file = input.files[0];
-        const isLogo = input === logo;
-        const allowed = isLogo ? ['image/jpeg', 'image/png', 'image/webp'] : ['application/pdf', 'image/jpeg', 'image/png'];
-        const max = (isLogo ? 2 : 5) * 1024 * 1024;
-        const invalid = file && (!allowed.includes(file.type) || file.size > max);
+        const isImage = key !== 'document';
+        const allowed = isImage ? ['image/jpeg', 'image/png', 'image/webp'] : ['application/pdf', 'image/jpeg', 'image/png'];
+        const max = (key === 'logo' ? 2 : 5) * 1024 * 1024;
+        const invalid = file && ((file.type && !allowed.includes(file.type)) || file.size > max);
         form.querySelector('[data-file-error="' + input.id + '"]').textContent = invalid ? form.dataset.invalidFile : '';
         if (invalid) input.value = '';
-        if (isLogo) {
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
-            objectUrl = input.files[0] ? URL.createObjectURL(input.files[0]) : null;
-            showLogo(objectUrl || originalLogo);
+        const fileName = form.querySelector('[data-file-name="' + input.id + '"]');
+        if (fileName) fileName.textContent = input.files[0]?.name || '';
+        if (isImage) {
+            if (previews[key]) URL.revokeObjectURL(previews[key]);
+            previews[key] = input.files[0] ? URL.createObjectURL(input.files[0]) : null;
+            showMedia(key, previews[key] || originals[key]);
         }
     }
-
-    form.addEventListener('input', () => { dirty = true; preview(); });
-    form.addEventListener('change', () => { dirty = true; preview(); });
-    [logo, documentInput].forEach(input => input.addEventListener('change', () => validateFile(input)));
+    function changed() {
+        dirty = true;
+        const indicator = form.querySelector('[data-store-dirty]');
+        if (indicator) indicator.hidden = false;
+        preview();
+    }
+    form.addEventListener('input', changed);
+    form.addEventListener('change', changed);
+    fields.forEach(key => {
+        const input = byId('f-' + key);
+        input.addEventListener('change', () => validateFile(key, input));
+    });
     form.querySelectorAll('[data-drop-zone]').forEach(zone => {
-        const input = document.getElementById(zone.dataset.dropZone);
+        const input = byId(zone.dataset.dropZone);
         zone.addEventListener('dragover', event => { event.preventDefault(); zone.classList.add('is-dragging'); });
         zone.addEventListener('dragleave', () => zone.classList.remove('is-dragging'));
         zone.addEventListener('drop', event => {
@@ -67,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     form.addEventListener('submit', () => {
         dirty = false;
-        const button = document.getElementById('store-save-button');
+        const button = byId('store-save-button');
         button.disabled = true;
         button.textContent = form.dataset.saving;
     });

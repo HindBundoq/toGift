@@ -15,14 +15,35 @@ class OrderController extends Controller
 {
     public function index(Request $request): View
     {
-        $status = $request->string('status')->toString();
+        $store = $request->user()->store;
+        $statuses = ['paid', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'refunded'];
+        $filters = $request->validate([
+            'status' => ['nullable', Rule::in($statuses)],
+            'q' => ['nullable', 'string', 'max:120'],
+        ]);
+        $status = $filters['status'] ?? '';
+        $search = trim($filters['q'] ?? '');
 
-        $orders = Order::whereHas('product', fn ($q) => $q->where('store_id', $request->user()->store->id))
-            ->whereNotIn('status', ['pending_payment', 'cancelled'])
+        // Counts and results both use the same store-scoped, paid-order query.
+        $base = Order::whereHas('product', fn ($q) => $q->where('store_id', $store->id))
+            ->whereNotIn('status', ['pending_payment', 'cancelled']);
+        $counts = (clone $base)->select('status')->selectRaw('COUNT(*) as total')
+            ->groupBy('status')->pluck('total', 'status');
+
+        $orders = $base
             ->when($status, fn ($q) => $q->where('status', $status))
-            ->with(['product', 'recipient:id,first_name'])->latest('paid_at')->paginate(20)->withQueryString();
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($query) use ($search) {
+                    $query->whereHas('product', fn ($product) => $product->where('name', 'like', '%'.$search.'%'));
+                    if (preg_match('/^(?:WL-)?([0-9]+)$/i', $search, $matches)) {
+                        $query->orWhere('id', (int) $matches[1]);
+                    }
+                });
+            })
+            ->with(['product', 'recipient:id,first_name'])
+            ->latest('paid_at')->orderByDesc('id')->paginate(20)->withQueryString();
 
-        return view('pages.vendor.orders', ['orders' => $orders, 'status' => $status]);
+        return view('pages.vendor.orders', compact('store', 'orders', 'status', 'search', 'counts'));
     }
 
     public function update(Request $request, Order $order, GiftService $gifts): RedirectResponse
@@ -33,11 +54,11 @@ class OrderController extends Controller
 
         $allowed = ['paid' => 'preparing', 'preparing' => 'ready'];
         if (($allowed[$order->status] ?? null) !== $data['status']) {
-            return back()->with('error', 'That status change is not allowed for this order.');
+            return back()->with('error', __('owner_operations.invalid_transition'));
         }
 
         $gifts->updateStatus($order, $data['status']);
 
-        return back()->with('success', "Order {$order->number()} is now ".str_replace('_', ' ', $data['status']).'.');
+        return back()->with('success', __('owner_operations.order_updated', ['number' => $order->number(), 'status' => __('owner.'.$data['status'])]));
     }
 }

@@ -49,8 +49,16 @@ class WishlistService
     {
         if ($viewer?->id === $owner->id) return true;
         if (! $owner->is_active || ! $owner->isPersonal()) return false;
-        $visibility = $collection?->visibility ?? $owner->wishlist_visibility;
-        return $visibility === 'public' || ($visibility === 'followers' && $owner->isFollowedBy($viewer));
+        // Legacy collections may restrict visibility, but cannot override global privacy.
+        if ($owner->wishlist_visibility !== 'public'
+            && ($owner->wishlist_visibility !== 'followers' || ! $owner->isFollowedBy($viewer))) {
+            return false;
+        }
+
+        $visibility = $collection?->visibility;
+
+        return $visibility === null || $visibility === 'public'
+            || ($visibility === 'followers' && $owner->isFollowedBy($viewer));
     }
 
     public function canViewItem(WishlistItem $item, ?User $viewer): bool

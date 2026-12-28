@@ -15,8 +15,14 @@ class StoreController extends Controller
 {
     public function edit(Request $request): View
     {
+        $store = $request->user()->store;
+        abort_unless($store, 404);
+
         return view('pages.vendor.store', [
-            'store' => $request->user()->store->load('sustainabilityClaims'),
+            'store' => $store->load(['sustainabilityClaims', 'approvedSustainabilityClaims'])->loadCount('followers'),
+            'unreadMessages' => DB::table('store_messages')->where('store_id', $store->id)
+                ->where('from_store', false)->whereNull('read_at')
+                ->whereIn('customer_id', \App\Models\User::where('role', 'user')->where('is_active', true)->where('id', '!=', $store->owner_id)->select('id'))->count(),
             'governorates' => config('wishly.governorates'),
         ]);
     }
@@ -32,6 +38,7 @@ class StoreController extends Controller
             'governorate' => ['required', Rule::in(config('wishly.governorates'))],
             'address' => ['required', 'string', 'max:255'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
@@ -42,8 +49,8 @@ class StoreController extends Controller
         try {
             DB::transaction(function () use ($request, $data, $store, $stores, &$newFiles, &$oldFiles, &$resubmitted) {
                 $store = $store->newQuery()->whereKey($store->id)->lockForUpdate()->firstOrFail();
-                $store->fill(collect($data)->except(['logo', 'document'])->all());
-                foreach (['logo' => ['logo_path', 'stores', 'public'], 'document' => ['document_path', 'store-documents', 'local']] as $field => [$column, $folder, $disk]) {
+                $store->fill(collect($data)->except(['logo', 'cover', 'document'])->all());
+                foreach (['logo' => ['logo_path', 'stores', 'public'], 'cover' => ['cover_path', 'store-covers', 'public'], 'document' => ['document_path', 'store-documents', 'local']] as $field => [$column, $folder, $disk]) {
                     if (!$request->hasFile($field)) continue;
                     $path = $request->file($field)->store($folder, $disk);
                     if (!$path) throw new \RuntimeException('File upload failed.');
