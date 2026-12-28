@@ -1,10 +1,5 @@
 @props(['product', 'alt' => null])
-@php
-    $catalogPhoto = 'products/'.$product->slug.'.webp';
-    $url = \Illuminate\Support\Facades\Storage::disk('public')->exists($catalogPhoto)
-        ? \App\Support\ImageStore::url($catalogPhoto)
-        : \App\Support\ImageStore::url($product->image_path);
-@endphp
+@php($url = $product->photoUrls()[0] ?? null)
 @if($url)
     <img src="{{ $url }}" alt="{{ $alt ?? __($product->name) }}" loading="lazy" {{ $attributes }}>
 @else

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ImageStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,15 @@ class Store extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    // An uploaded logo wins over the bundled demo logo.
+    public function logoUrl(): ?string
+    {
+        $demoLogo = 'images/stores/logos/'.$this->slug.'.webp';
+
+        return ImageStore::url($this->logo_path)
+            ?? (is_file(public_path($demoLogo)) ? asset($demoLogo) : null);
     }
 
     public function isApproved(): bool

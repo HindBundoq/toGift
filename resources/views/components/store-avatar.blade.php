@@ -1,5 +1,5 @@
 @props(['store', 'size' => 40])
-@php($logo = \App\Support\ImageStore::url($store->logo_path))
+@php($logo = $store->logoUrl())
 @if($logo)
     <img src="{{ $logo }}" alt="" width="{{ $size }}" height="{{ $size }}" class="avatar" style="width:{{ $size }}px;height:{{ $size }}px">
 @else

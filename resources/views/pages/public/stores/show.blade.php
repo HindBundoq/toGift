@@ -1,6 +1,6 @@
 <x-layouts.app :title="$store->name">
     @php
-        $logo = \App\Support\ImageStore::url($store->logo_path);
+        $logo = $store->logoUrl();
         $cover = 'images/stores/covers/'.$store->slug.'.webp';
         $existingPhoto = 'images/home-v2/tiles/store-'.$store->slug.'.webp';
         $coverUrl = is_file(public_path($cover)) ? asset($cover)

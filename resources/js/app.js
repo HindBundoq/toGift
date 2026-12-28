@@ -16,6 +16,7 @@ import { initMessaging } from './modules/messaging';
 import { initNotifications } from './modules/notifications';
 import { initOccasionCarousel } from './modules/occasion-carousel';
 import { initOccasionMedia } from './modules/occasion-media';
+import { initProductGallery } from './modules/product-gallery';
 
 window.bootstrap = bootstrap;
 
@@ -46,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNotifications();
     initOccasionMedia();
     initOccasionCarousel();
+    initProductGallery();
     initStoreSustainabilityTooltip();
 });
 

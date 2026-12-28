@@ -1,37 +1,59 @@
-<x-layouts.app :title="__($product->name)" :description="Str::limit($product->description, 150)" :hero-nav="true" nav-tone="dark">
-    @php($user = auth()->user())
-    @php($available = $product->isAvailable())
-    <x-catalog-hero :title="__('A gift for someone special')" media="images/products/hero">
-        <a class="catalog-hero__link" href="{{ route('products.index') }}">{{ __('Discover gifts') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-    </x-catalog-hero>
+<x-layouts.app :title="__($product->name)" :description="Str::limit($product->description, 150)">
+    @php
+        $user = auth()->user();
+        $available = $product->isAvailable();
+        $photos = $product->photoUrls();
+    @endphp
     <div class="container container-wide storefront-page product-detail">
-        <nav aria-label="{{ __('Breadcrumb') }}" class="mb-4">
-            <ol class="breadcrumb small">
+        <nav aria-label="{{ __('Breadcrumb') }}" class="mb-3">
+            <ol class="breadcrumb small mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('products.index') }}">{{ __('Discover') }}</a></li>
                 <li class="breadcrumb-item"><a href="{{ route('products.index', ['category' => $product->category->slug]) }}">{{ __($product->category->name) }}</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ __($product->name) }}</li>
             </ol>
         </nav>
-        <div class="row g-4 g-lg-5">
-            <div class="col-lg-6">
-                <div class="product-detail__photo"><x-product-image :product="$product" /></div>
+        <div class="product-detail__layout">
+            <div class="product-gallery" data-product-gallery>
+                <div class="product-gallery__main">
+                    @if($photos)
+                        <img src="{{ $photos[0] }}" alt="{{ __($product->name) }}" width="900" height="900" data-gallery-main>
+                    @else
+                        <i class="bi bi-gift" aria-hidden="true"></i>
+                    @endif
+                </div>
+                @if(count($photos) > 1)
+                    <div class="product-gallery__thumbs" role="group" aria-label="{{ __('Product photos') }}">
+                        @foreach($photos as $photo)
+                            <button type="button" class="product-gallery__thumb" data-gallery-thumb="{{ $photo }}"
+                                    aria-label="{{ __('View photo :number', ['number' => $loop->iteration]) }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                                <img src="{{ $photo }}" alt="" width="90" height="90">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-            <div class="col-lg-6">
-                <a class="product-detail__seller" href="{{ route('stores.show', $product->store) }}"><i class="bi bi-shop" aria-hidden="true"></i> {{ $product->store->name }}</a>
-                <h2 class="product-detail__name">{{ __($product->name) }}</h2>
+            <div class="product-detail__info">
+                <a class="product-detail__seller" href="{{ route('stores.show', $product->store) }}">
+                    <x-store-avatar :store="$product->store" :size="36" />
+                    <span dir="auto">{{ $product->store->name }}</span>
+                </a>
+                <h1 class="product-detail__name">{{ __($product->name) }}</h1>
                 @if($rating !== null)
                     <p class="product-detail__rating"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ number_format($rating, 1) }} / 5 · {{ __(':count reviews', ['count' => $reviews->count()]) }}</p>
                 @else
-                    <p class="text-secondary">{{ __('Not rated yet') }}</p>
-                @endif
-                <div class="product-detail__price"><x-money :amount="$product->price" /></div>
-                <p class="text-secondary small">+ <x-money :amount="config('wishly.delivery_fee')" /> {{ __('delivery across Jordan') }}</p>
-                @if($available)
-                    <p class="product-stock"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ $product->stock <= 5 ? __('Only :count left', ['count' => $product->stock]) : __('In stock') }}</p>
-                @else
-                    <p class="product-stock is-unavailable">{{ __('This gift is currently unavailable.') }}</p>
+                    <p class="product-detail__rating text-secondary">{{ __('Not rated yet') }}</p>
                 @endif
 
+                <div class="product-detail__buy">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="product-detail__price"><x-money :amount="$product->price" /></div>
+                        @if($available)
+                            <span class="product-stock"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ $product->stock <= 5 ? __('Only :count left', ['count' => $product->stock]) : __('In stock') }}</span>
+                        @else
+                            <span class="product-stock is-unavailable">{{ __('This gift is currently unavailable.') }}</span>
+                        @endif
+                    </div>
+                    <p class="text-secondary small mb-0">+ <x-money :amount="config('wishly.delivery_fee')" /> {{ __('delivery across Jordan') }}</p>
                 <div class="product-detail__actions">
                     @if($user?->isPersonal())
                         @if($available)
@@ -47,6 +69,7 @@
                     @elseif(!$user)
                         <a href="{{ route('register') }}" class="btn discover-apply">{{ __('Join to wish or gift') }}</a>
                     @endif
+                </div>
                 </div>
                 <div class="product-detail__benefits">
                     <span><i class="bi bi-truck" aria-hidden="true"></i> {{ __('Delivering across Jordan') }}</span>

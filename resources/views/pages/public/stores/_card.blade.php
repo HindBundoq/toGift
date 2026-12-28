@@ -4,9 +4,7 @@
         'images/home-v2/tiles/store-'.$store->slug.'.webp',
     ];
     $cover = collect($coverPaths)->first(fn ($path) => is_file(public_path($path)));
-    $logoFile = 'images/stores/logos/'.$store->slug.'.webp';
-    $logo = \App\Support\ImageStore::url($store->logo_path)
-        ?? (is_file(public_path($logoFile)) ? asset($logoFile) : null);
+    $logo = $store->logoUrl();
     $rating = $store->store_rating ?? null;
     $reviewCount = (int) ($store->store_review_count ?? 0);
 @endphp

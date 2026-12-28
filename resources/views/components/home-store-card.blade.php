@@ -1,10 +1,10 @@
 @props(['store'])
 
 @php
-    // Cover and logo are local files named after the store; an uploaded logo wins.
+    // The cover is a local file named after the store.
     $asset = fn (string $folder) => is_file(public_path($path = "images/stores/{$folder}/{$store->slug}.webp")) ? asset($path) : null;
     $cover = $asset('covers');
-    $logo = \App\Support\ImageStore::url($store->logo_path) ?? $asset('logos');
+    $logo = $store->logoUrl();
 @endphp
 
 <a class="home-store" href="{{ route('stores.show', $store) }}">

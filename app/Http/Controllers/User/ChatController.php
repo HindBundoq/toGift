@@ -90,7 +90,7 @@ class ChatController extends Controller
             'name' => __($product->name),
             'store' => __($product->store->name),
             'price' => number_format((float) $product->price, 3, '.', ''),
-            'image' => \App\Support\ImageStore::url($product->image_path),
+            'image' => $product->photoUrls()[0] ?? null,
             'url' => route('products.show', $product),
             'store_url' => route('stores.show', $product->store),
             'wishlist_url' => route('wishlist.store', $product),

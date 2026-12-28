@@ -34,6 +34,7 @@
     if (!$url && $photo && is_file(public_path('images/home-v2/tiles/product-'.$photo.'.webp'))) {
         $url = asset('images/home-v2/tiles/product-'.$photo.'.webp');
     }
+    $url ??= $product->demoPhotoUrls()[0] ?? null;
     if (!$url && $path && str_starts_with($path, 'demo/') && is_file(public_path('images/'.$path))) {
         $url = \App\Support\ImageStore::url($path);
     }

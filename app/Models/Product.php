@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Support\ImageStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -71,6 +74,43 @@ class Product extends Model
     {
         return $query->where('status', 'active')
             ->whereHas('store', fn (Builder $q) => $q->selling());
+    }
+
+    // Extra photos for demo products live in public/images/products/{name}/.
+    // A seller's own upload is never replaced.
+    public function demoPhotoUrls(): array
+    {
+        if (! str_starts_with((string) $this->image_path, 'demo/')) {
+            return [];
+        }
+
+        // Editions of the same gift share one folder, each starting with a different photo.
+        $editions = ['Signature Edition', 'Celebration Set', 'Jordanian Maker Edition'];
+        [$baseName, $edition] = array_pad(explode(' — ', $this->name, 2), 2, null);
+        $folder = 'images/products/'.Str::slug($baseName);
+        $files = glob(public_path($folder.'/*.webp')) ?: [];
+
+        if ($files === []) {
+            return [];
+        }
+
+        $position = array_search($edition, $editions, true);
+        $start = $position === false ? 0 : ($position + 1) % count($files);
+        $files = array_merge(array_slice($files, $start), array_slice($files, 0, $start));
+
+        return array_map(fn (string $file) => asset($folder.'/'.basename($file)), $files);
+    }
+
+    // The first URL is the main photo.
+    public function photoUrls(): array
+    {
+        $uploaded = 'products/'.$this->slug.'.webp';
+
+        if (Storage::disk('public')->exists($uploaded)) {
+            return [ImageStore::url($uploaded)];
+        }
+
+        return $this->demoPhotoUrls() ?: array_filter([ImageStore::url($this->image_path)]);
     }
 
     public function isAvailable(): bool
