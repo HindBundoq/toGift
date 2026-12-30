@@ -33,11 +33,12 @@ class AuthenticatedSessionController extends Controller
             $request->session()->put('url.intended', route('vendor.application'));
         }
 
-        // A personal-only intended page must not send an admin or legacy vendor to a 403.
+        // Public login must not send a non-admin account to the admin workspace.
         $intended = $request->session()->get('url.intended', '');
         $path = parse_url($intended, PHP_URL_PATH);
 
-        if (! $request->user()->isPersonal() && in_array($path, ['/home', '/sell/apply'], true)) {
+        if (($path === '/admin' || (is_string($path) && str_starts_with($path, '/admin/')))
+            || (! $request->user()->isPersonal() && in_array($path, ['/home', '/sell/apply'], true))) {
             $request->session()->forget('url.intended');
         }
 
@@ -49,12 +50,13 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $wasAdmin = $request->user()?->isAdmin();
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return $wasAdmin ? redirect()->route('admin.login') : redirect('/');
     }
 }

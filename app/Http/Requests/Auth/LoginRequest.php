@@ -47,7 +47,17 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // The route, not a submitted role field, selects the account type.
+        $adminLogin = $this->routeIs('admin.login.store');
+        $authenticated = Auth::attemptWhen(
+            $this->only('email', 'password'),
+            fn ($user) => $user->is_active && ($adminLogin
+                ? $user->isAdmin()
+                : ($user->isPersonal() || $user->isVendor())),
+            ! $adminLogin && $this->boolean('remember')
+        );
+
+        if (! $authenticated) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

@@ -3,6 +3,9 @@
 use App\Http\Controllers\Admin;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/admin/login', [Admin\LoginController::class, 'create'])->name('admin.login');
+Route::post('/admin/login', [Admin\LoginController::class, 'store'])->middleware('guest')->name('admin.login.store');
+
 Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 

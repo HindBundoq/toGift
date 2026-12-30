@@ -40,9 +40,7 @@ class LoginController extends Controller
 
     private function destination(User $user): RedirectResponse
     {
-        if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
-        }
+        abort_if($user->isAdmin(), 403);
 
         if ($user->isVendor()) {
             return redirect()->route('vendor.dashboard');
