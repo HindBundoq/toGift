@@ -78,7 +78,7 @@
                 <section class="product-detail__description">
                     <h3>{{ __('About this gift') }}</h3>
                     <p>{{ $product->description }}</p>
-                    @php($visibleOccasions = $product->occasions->filter(fn ($occasion) => $occasion->is_active && ($occasion->is_personal || in_array($occasion->slug, config('occasions.featured'), true))))
+                    @php($visibleOccasions = $product->occasions->filter(fn ($occasion) => $occasion->is_active))
                     @if($visibleOccasions->isNotEmpty())
                         <div class="d-flex flex-wrap gap-2">
                             @foreach($visibleOccasions as $occasion)

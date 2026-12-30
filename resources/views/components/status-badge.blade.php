@@ -1,6 +1,6 @@
-@props(['status'])
+@props(['status', 'label' => null])
 @php
-    [$label, $bg, $fg, $icon] = match ($status) {
+    [$defaultLabel, $bg, $fg, $icon] = match ($status) {
         'pending_payment' => ['Awaiting payment', '#f4eef0', '#6b6165', 'hourglass'],
         'paid' => ['Paid', '#eaf1fb', '#2f5d91', 'credit-card'],
         'preparing' => ['Preparing', '#fdf1e3', '#8f4d06', 'box-seam'],
@@ -22,4 +22,4 @@
         default => [ucfirst(str_replace('_', ' ', $status)), '#f4eef0', '#6b6165', 'circle'],
     };
 @endphp
-<span {{ $attributes->merge(['class' => 'status-badge']) }} style="background:{{ $bg }};color:{{ $fg }}"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i>{{ __($label) }}</span>
+<span {{ $attributes->merge(['class' => 'status-badge']) }} style="background:{{ $bg }};color:{{ $fg }}"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i>{{ __($label ?? $defaultLabel) }}</span>

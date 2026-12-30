@@ -66,6 +66,7 @@
                     <p class="owner-renew-explanation">{{ __($active ? 'owner_operations.renew_active' : 'owner_operations.renew_expired') }}</p>
                     <form method="POST" action="{{ route('vendor.subscription.renew') }}">
                         @csrf
+                        <x-stripe-currency-note :amount="$price" />
                         <button class="btn btn-primary" type="submit"><i class="bi bi-credit-card" aria-hidden="true"></i> {{ __('owner_operations.pay_one_month') }}</button>
                     </form>
                 @else

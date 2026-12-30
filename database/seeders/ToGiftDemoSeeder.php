@@ -42,7 +42,7 @@ class ToGiftDemoSeeder extends Seeder
         ['Made in Jordan', 'handmade-personalized', 'Jerash'], ['Wrapped with Love', 'gift-sets-boxes', 'Amman'],
     ];
 
-    private const PRODUCT_COUNTS = [26, 24, 22, 20, 24, 22, 18, 20, 18, 18, 14, 14];
+    private const PRODUCT_COUNTS = [12, 12, 11, 10, 12, 11, 9, 10, 10, 9, 7, 7];
 
     private const PRODUCT_SEEDS = [
         ['Blush Roses', 'Sunrise Tulip Bouquet', 'Olive Grove Planter', 'White Orchid in Ceramic Pot', 'Wildflower Thank You Bunch', 'Peony Celebration Bouquet', 'Mini Succulent Trio', 'Jasmine Window Plant', 'Dried Meadow Bouquet', 'Garden Party Hydrangeas', 'Rose & Eucalyptus Bundle', 'Terracotta Herb Garden', 'Spring Tulip Jar'],
@@ -170,7 +170,7 @@ class ToGiftDemoSeeder extends Seeder
 
         $firstNames = ['Lina', 'Omar', 'Sara', 'Yazan', 'Rania', 'Kareem', 'Huda', 'Laith', 'Dana', 'Tareq', 'Nour', 'Fadi', 'Maya', 'Sami', 'Dima', 'Zaid', 'Reem', 'Bilal', 'Aya', 'Hassan', 'Jana', 'Mahmoud', 'Salma', 'Nasser', 'Ruba', 'Ali', 'Mariam', 'Bashar', 'Farah', 'Anas'];
         $lastNames = ['Haddad', 'Khalil', 'Nasser', 'Amin', 'Saleh', 'Odeh', 'Fares', 'Masri', 'Qasem', 'Shami', 'Hussein', 'Khatib', 'Awad', 'Mansour', 'Jaber'];
-        for ($i = 1; $i < 150; $i++) {
+        for ($i = 1; $i < 30; $i++) {
             $number = str_pad((string) $i, 3, '0', STR_PAD_LEFT);
             $first = $firstNames[$i % count($firstNames)];
             $last = $lastNames[intdiv($i, 2) % count($lastNames)];
@@ -271,7 +271,7 @@ class ToGiftDemoSeeder extends Seeder
 
     private function findOrCreateUser(string $username, array $attributes): User
     {
-        $existing = User::where('username', $username)->first();
+        $existing = User::where('email', $attributes['email'])->first() ?? User::where('username', $username)->first();
         if ($existing) { return $existing; }
 
         $user = new User;
@@ -338,10 +338,15 @@ class ToGiftDemoSeeder extends Seeder
                 $slug = Str::slug($name).'-'.str_pad((string) ($categoryIndex * 100 + $i + 1), 3, '0', STR_PAD_LEFT);
                 $price = $this->productPrice($name, $categoryIndex, $i);
                 $image = $this->placeholderForProduct($name);
-                $storeId = $storeIds[($categoryIndex * 7 + $i * 3) % count($storeIds)];
+                $matchingNames = array_column(array_filter(self::STORES, fn ($store) => $store[1] === (['home-decor' => 'home-living', 'beauty-self-care' => 'beauty-personal-care', 'electronics' => 'electronics-gadgets'][$categorySlug] ?? $categorySlug)), 0);
+                $matchingIds = DB::table('stores')->whereIn('id', $storeIds)->whereIn('name', $matchingNames)->pluck('id')->all();
+                $storeId = $matchingIds === [] ? $storeIds[($categoryIndex * 7 + $i * 3) % count($storeIds)] : $matchingIds[$i % count($matchingIds)];
                 $created = Carbon::parse($this->storeCreatedAt[$storeId])->addDays(($categoryIndex + $i) % 28)->min(now());
                 $status = $i === $count - 1 && $categoryIndex % 3 === 0 ? 'inactive' : ($i === $count - 2 && $categoryIndex % 4 === 0 ? 'blocked' : 'active');
                 $stock = $i === $count - 3 ? 0 : ($i < 2 ? 2 + $i : 8 + (($i * 13 + $categoryIndex) % 70));
+                if ($existingStore = DB::table('products')->where('slug', $slug)->value('store_id')) {
+                    $storeId = $existingStore;
+                }
                 DB::table('products')->updateOrInsert(['slug' => $slug], [
                     'store_id' => $storeId, 'category_id' => $categoryIds[$categorySlug],
                     'name' => $name, 'description' => $this->productDescription($name, $categorySlug, $storeGovernorates[$storeId]),
@@ -371,7 +376,7 @@ class ToGiftDemoSeeder extends Seeder
         return match ($name) {
             'Blush Roses' => 22.000, 'Golden Heart Necklace' => 35.000, 'Instant Camera' => 85.000,
             'Vanilla Cloud Candle' => 12.000, 'Tatreez Tote Bag' => 18.000, 'Chocolate Moments' => 16.000,
-            default => min(250, 3 + (($category * 23 + $index * 17) % 115)) + (($index % 3) * 0.250),
+            default => [12, 18, 20, 9, 10, 6, 15, 8, 4, 8, 7, 15][$category] + ($index % 5) * [3, 5, 5, 3, 4, 3, 8, 4, 2, 3, 4, 5][$category],
         };
     }
 
@@ -478,15 +483,8 @@ class ToGiftDemoSeeder extends Seeder
             }
         }
 
-        $counts = array_fill(0, count($this->users), 9);
-        $counts[0] = 24;
-        for ($i = 1; $i <= 13; $i++) { $counts[$i] = 30; }
-        for ($i = 14; $i < 54; $i++) { $counts[$i] = 18; }
-        for ($i = 54; $i < 114; $i++) { $counts[$i] = 9; }
-        for ($i = 114; $i < 134; $i++) { $counts[$i] = 4; }
-        for ($i = 134; $i < 150; $i++) { $counts[$i] = 0; }
-        $counts[14] = 21; $counts[15] = 20; $counts[16] = 20;
-        $counts[17] = 30; $counts[18] = 30; $counts[19] = 30; $counts[20] = 19;
+        $counts = array_fill(0, count($this->users), 6);
+        $counts[0] = 12;
         foreach ($counts as $i => $howMany) {
             for ($j = 0; $j < $howMany; $j++) {
                 $productId = $this->availableProductIds[($i * 37 + $j * 17) % count($this->availableProductIds)];
@@ -521,7 +519,7 @@ class ToGiftDemoSeeder extends Seeder
         $availableProducts = DB::table('products')->whereIn('id', $this->products)->where('status', 'active')->where('stock', '>', 0)->get()->groupBy('store_id');
         $productStoreIds = array_values(array_unique(DB::table('products')->whereIn('id', $this->products)->where('status', 'active')->where('stock', '>', 0)->pluck('store_id')->all()));
         $storeRecords = DB::table('stores')->whereIn('id', $productStoreIds)->get()->keyBy('id');
-        for ($i = 1; $i <= 835; $i++) {
+        for ($i = 1; $i <= 60; $i++) {
             $key = str_pad((string) $i, 4, '0', STR_PAD_LEFT);
             $session = "tg08-order-{$key}";
             $existingPayment = DB::table('payments')->where('stripe_session_id', $session)->first();
@@ -558,7 +556,7 @@ class ToGiftDemoSeeder extends Seeder
             $storeId = $weightedEligibleStores[($i * 31) % count($weightedEligibleStores)];
             $storeProducts = $availableProducts[$storeId]->filter(fn ($product) => Carbon::parse($this->productCreatedAt[$product->id])->lte($created))->values();
             $product = $storeProducts[($i * 13) % $storeProducts->count()];
-            $status = $this->orderStatus($i, $created);
+            $status = $this->orderStatus($i);
             $price = (float) $product->price;
             $fee = (float) config('wishly.delivery_fee', 3.000);
             $recipientId = $this->users[$recipientIndex];
@@ -607,49 +605,38 @@ class ToGiftDemoSeeder extends Seeder
             }
         }
 
-        $delivered = DB::table('orders')->whereIn('id', $this->orderIds)->where('status', 'delivered')->orderBy('id')->limit(350)->get();
+        $delivered = DB::table('orders')->whereIn('id', $this->orderIds)->where('status', 'delivered')->orderBy('id')->limit(40)->get();
         foreach ($delivered as $i => $order) {
+            $status = $i < 4 ? 'flagged' : ($i < 6 ? 'rejected' : 'approved');
             DB::table('reviews')->insertOrIgnore([
                 'order_id' => $order->id, 'user_id' => $order->recipient_id, 'product_id' => $order->product_id,
-                'rating' => 3 + ($i % 3),
-                'comment' => ['Beautiful quality and thoughtful packaging.', 'Arrived in time for the celebration.', 'A lovely gift from a local shop.', 'The recipient was delighted.'][$i % 4],
-                'moderation_status' => 'approved', 'created_at' => Carbon::parse($order->delivered_at)->addDay(), 'updated_at' => Carbon::parse($order->delivered_at)->addDay(),
+                'rating' => 1 + ($i % 5),
+                'comment' => $status === 'approved'
+                    ? ['Packaging was damaged.', 'The size was smaller than expected.', 'A lovely gift from a local shop.', 'Arrived in time for the celebration.', 'Beautiful quality and thoughtful packaging.'][$i % 5]
+                    : 'Visit example.com for unrelated promotional offers.',
+                'moderation_status' => $status, 'ai_flag_reason' => $status === 'approved' ? null : 'Unrelated promotional content (demo)', 'created_at' => Carbon::parse($order->delivered_at)->addDay(), 'updated_at' => Carbon::parse($order->delivered_at)->addDay(),
             ]);
         }
     }
 
-    private function orderStatus(int $index, Carbon $created): string
+    private function orderStatus(int $index): string
     {
         if ($index === 1 || $index === 3) { return 'pending_payment'; }
-        if ($created->diffInDays(now()) < 5) { return ['paid', 'preparing', 'ready', 'out_for_delivery'][$index % 4]; }
-        return match ($index % 12) {
-            0 => 'cancelled', 1 => 'refunded', 2 => 'paid', 3 => 'preparing', 4 => 'ready',
-            5 => 'out_for_delivery', default => 'delivered',
-        };
+        if ($index <= 22) { return ['paid', 'preparing', 'ready', 'out_for_delivery'][$index % 4]; }
+        return $index % 5 === 0 ? 'cancelled' : 'delivered';
     }
 
     private function historicalOrderDate(int $index): Carbon
     {
-        $monthsBack = [];
-        for ($back = 0; $back < 12; $back++) {
-            $month = now()->startOfMonth()->subMonths($back)->month;
-            $weight = in_array($month, [2, 3, 5, 12], true) ? 3 : 1;
-            for ($i = 0; $i < $weight; $i++) { $monthsBack[] = $back; }
-        }
-
-        $back = $monthsBack[($index * 7) % count($monthsBack)];
-        $period = now()->startOfMonth()->subMonths($back);
-        $lastDay = $back === 0 ? max(1, now()->day - 1) : $period->daysInMonth;
-        $day = 1 + (($index * 11) % max(1, $lastDay));
-        return $period->copy()->day($day)->setTime(9 + ($index % 11), $index % 60);
+        return now()->subDays($index <= 22 ? 1 + $index % 4 : ($index <= 40 ? 10 + $index % 60 : 105 + $index % 40));
     }
 
     private function seedGroupGifts(): void
     {
         $items = DB::table('wishlist_items')->whereIn('user_id', $this->users)->whereIn('product_id', $this->products)
             ->whereNull('deleted_at')->whereNull('gifted_at')->whereNull('reserved_by')->where('created_at', '<=', now()->subDays(120))
-            ->orderBy('created_at')->limit(45)->get();
-        if ($items->count() < 45) { throw new RuntimeException('The demo wishlist did not provide enough items for group gifting.'); }
+            ->orderBy('created_at')->limit(8)->get();
+        if ($items->count() < 8) { throw new RuntimeException('The demo wishlist did not provide enough items for group gifting.'); }
         $groupIds = [];
         foreach ($items as $i => $item) {
             $key = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
@@ -659,7 +646,7 @@ class ToGiftDemoSeeder extends Seeder
                 $groupId = (int) $anchor->group_gift_id;
             } else {
                 $product = DB::table('products')->where('id', $item->product_id)->first();
-                $status = $i < 15 ? 'completed' : ($i < 25 ? 'funding' : 'cancelled');
+                $status = $i < 3 ? 'completed' : ($i < 6 ? 'funding' : 'cancelled');
                 $cancelReason = match ($i % 4) { 0 => 'expired', 1 => 'out_of_stock', 2 => 'creator', default => 'admin' };
                 $creatorId = $this->users[($i + 1) % count($this->users)];
                 $start = $this->latestDate(
@@ -682,7 +669,7 @@ class ToGiftDemoSeeder extends Seeder
                 $session = "tg08-contribution-{$key}-".str_pad((string) ($contributor + 1), 2, '0', STR_PAD_LEFT);
                 if (DB::table('payments')->where('stripe_session_id', $session)->exists()) { continue; }
                 $isCancelled = $gift->status === 'cancelled';
-                $paidContributionCount = 1 + (($i - 15) % 3);
+                $paidContributionCount = 1 + ($i % 3);
                 $isPending = $gift->status === 'funding' && $contributor >= $paidContributionCount;
                 $paidAt = Carbon::parse($gift->created_at)->addHours($contributor * 3);
                 $shareFils = intdiv($targetFils, 4);
@@ -720,7 +707,7 @@ class ToGiftDemoSeeder extends Seeder
             'I saved a few birthday ideas for next week.', 'That book bundle feels just right for her.',
             'Thank you for helping make the surprise special.', 'Let us split the gift and add a note together.',
         ];
-        for ($i = 0; $i < 600; $i++) {
+        for ($i = 0; $i < 60; $i++) {
             $sender = $this->users[$i % count($this->users)];
             $recipient = $this->users[($i + 1 + ($i % 19)) % count($this->users)];
             $created = $this->latestDate(
@@ -754,7 +741,7 @@ class ToGiftDemoSeeder extends Seeder
         }
 
         $userOccasions = DB::table('user_occasions')->whereIn('user_id', $this->users)->orderBy('id')->get();
-        for ($i = 0; $i < 80; $i++) {
+        for ($i = 0; $i < 20; $i++) {
             $userId = $this->users[$i % count($this->users)];
             $occasion = $userOccasions->firstWhere('user_id', $userId);
             $status = ['planned', 'planned', 'purchased', 'presented'][$i % 4];
@@ -781,7 +768,7 @@ class ToGiftDemoSeeder extends Seeder
             ['I want something made in Jordan.', 'You could explore the handmade ceramics, tatreez accessories and olive wood pieces in the local catalog.', 'Could you suggest something useful?', 'The Tatreez Tote Bag or a handmade olive wood bowl are practical local options.'],
             ['Can you suggest something for a book lover?', 'A reading journal paired with a locally available book or a brass page marker set could be a lovely choice.', 'They like to write notes while reading.', 'An Olive Grove Notebook with a brass page marker set is a thoughtful pair.'],
         ];
-        for ($thread = 0; $thread < 40; $thread++) {
+        for ($thread = 0; $thread < 8; $thread++) {
             $key = $this->stableUuid('togift-demo-thread-'.$thread);
             $title = ['Birthday ideas', 'A gift for a new home', 'Local Jordanian gifts', 'Something for a reader'][$thread % 4];
             $products = array_slice($this->availableProductIds, ($thread * 3) % max(1, count($this->availableProductIds)), 3);
@@ -807,7 +794,7 @@ class ToGiftDemoSeeder extends Seeder
             \App\Notifications\MonthlyDigest::class, \App\Notifications\SubscriptionRenewed::class,
             \App\Notifications\SubscriptionExpiring::class, \App\Notifications\StoreStatusChanged::class,
         ];
-        for ($i = 0; $i < 1500; $i++) {
+        for ($i = 0; $i < 100; $i++) {
             $uuid = $this->stableUuid('togift-demo-notification-'.$i);
             $notifiableId = $this->users[$i % count($this->users)];
             $created = $this->latestDate(now()->subDays(($i * 5) % 360), Carbon::parse($this->userCreatedAt[$notifiableId]));

@@ -164,12 +164,12 @@ class DemoSeeder extends Seeder
         Model::reguard();
     }
 
-    // About 140 paid gifts over the last 14 months, weighted towards holidays.
+    // About 60 paid gifts over the last 14 months, weighted towards holidays.
     private function history($people, $products): void
     {
         $peaks = [2 => 2.2, 3 => 2.6, 5 => 1.6, 12 => 2.0];
 
-        for ($i = 0; $i < 140; $i++) {
+        for ($i = 0; $i < 60; $i++) {
             do {
                 $date = now()->subDays(mt_rand(1, 420))->setTime(mt_rand(9, 22), mt_rand(0, 59));
             } while (mt_rand(1, 100) > 38 * ($peaks[$date->month] ?? 1));
