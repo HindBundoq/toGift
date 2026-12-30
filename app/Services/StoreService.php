@@ -33,9 +33,9 @@ class StoreService
         $store->owner->notify(new StoreStatusChanged($store));
     }
 
-    public function suspend(Store $store): void
+    public function suspend(Store $store, ?string $reason = null): void
     {
-        $store->forceFill(['status' => 'suspended'])->save();
+        $store->forceFill(['status' => 'suspended', 'rejection_reason' => $reason])->save();
         $store->owner->notify(new StoreStatusChanged($store));
     }
 

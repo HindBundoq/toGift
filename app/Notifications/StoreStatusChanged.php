@@ -10,21 +10,26 @@ class StoreStatusChanged extends AppNotification
 
     protected function title(): string
     {
-        return match ($this->store->status) {
-            'approved' => 'Your store is approved',
-            'rejected' => 'Your store application needs changes',
-            'suspended' => 'Your store has been suspended',
-            default => 'Store status updated',
-        };
+        return in_array($this->store->status, ['approved', 'rejected', 'suspended', 'pending'], true)
+            ? __('store_feedback.title.'.$this->store->status)
+            : __('store_feedback.updated');
     }
 
     protected function body(): string
     {
+        $reason = trim((string) $this->store->rejection_reason);
+
         return match ($this->store->status) {
-            'approved' => 'You can now publish gifts. Your free trial has started.',
-            'rejected' => 'Reason: '.$this->store->rejection_reason,
-            'suspended' => 'Your products are hidden. Contact toGift support.',
-            default => '',
+            'approved' => $this->store->hasActiveSubscription()
+                ? __('store_feedback.approved_active')
+                : __('store_feedback.approved_inactive'),
+            'rejected' => __('store_feedback.rejected_notice').' '
+                .($reason !== '' ? __('store_feedback.reason_value', ['reason' => $reason]).' ' : '')
+                .__('store_feedback.rejected_next'),
+            'suspended' => __('store_feedback.suspended_notice').' '
+                .($reason !== '' ? __('store_feedback.reason_value', ['reason' => $reason]).' ' : '')
+                .__('store_feedback.suspended_next'),
+            default => __('store_feedback.updated'),
         };
     }
 

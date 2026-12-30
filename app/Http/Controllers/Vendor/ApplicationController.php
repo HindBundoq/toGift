@@ -36,7 +36,7 @@ class ApplicationController extends Controller
     public function create(Request $request): View
     {
         $locale = $this->locale($request);
-        $store = $request->user()->store;
+        $store = $request->user()->store()->first();
         $editing = $store?->status === 'rejected' && $request->boolean('edit');
 
         if ($store && ! $editing) {
@@ -53,7 +53,7 @@ class ApplicationController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $locale = $this->locale($request);
-        $existing = $request->user()->store;
+        $existing = $request->user()->store()->first();
 
         if ($existing && $existing->status !== 'rejected') {
             return redirect()->route('vendor.application', ['lang' => $locale]);
