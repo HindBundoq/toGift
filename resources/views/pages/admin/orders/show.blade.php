@@ -1,5 +1,10 @@
 <x-layouts.dashboard :title="'Order '.$order->number()" area="admin">
     <x-slot:actions><x-status-badge :status="$order->status" /></x-slot:actions>
+    <a class="btn btn-light btn-sm mb-3" href="{{ route('admin.orders.index', ['view' => $archive ? 'archive' : 'current']) }}"><i class="bi bi-list" aria-hidden="true"></i> {{ __('Back to orders') }}</a>
+    <div class="surface p-3 mb-3 d-flex align-items-center gap-3">
+        @if($photo = $order->product->photoUrls()[0] ?? null)<img src="{{ $photo }}" alt="" width="56" height="56" class="rounded object-fit-cover">@endif
+        <div><div class="fw-semibold">{{ $order->product->name }}</div><div class="small text-secondary">{{ $order->product->store->name }} · {{ $order->created_at->format('d M Y H:i') }}</div></div>
+    </div>
     @php($store = $order->product->store)
     @php($payments = $order->group_gift_id ? $order->groupGift->contributions()->with('user')->where('status', '!=', 'pending')->get() : $order->payments)
     <div class="row g-3" style="max-width:1100px">

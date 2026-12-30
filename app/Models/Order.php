@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +37,21 @@ class Order extends Model
             'delivered_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
+    }
+
+    public function scopeArchived(Builder $query): Builder
+    {
+        $cutoff = now()->subDays(90);
+
+        return $query->where(function (Builder $q) use ($cutoff) {
+            $q->where(fn (Builder $q) => $q->where('status', 'delivered')->where('delivered_at', '<=', $cutoff))
+                ->orWhere(fn (Builder $q) => $q->whereIn('status', ['cancelled', 'refunded'])->where('cancelled_at', '<=', $cutoff));
+        });
+    }
+
+    public function scopeCurrent(Builder $query): Builder
+    {
+        return $query->whereNotIn('id', self::query()->archived()->select('id'));
     }
 
     public function sender(): BelongsTo

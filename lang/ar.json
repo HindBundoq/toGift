@@ -933,5 +933,22 @@
     "New from stores you follow": "جديد المتاجر التي تتابعها",
     ":amount left to fund": "تبقّى :amount لاكتمال التجميع",
     "Pause slideshow": "إيقاف عرض الشرائح",
-    "Play slideshow": "تشغيل عرض الشرائح"
+    "Play slideshow": "تشغيل عرض الشرائح",
+    "Current orders": "الطلبات الحالية",
+    "Archived orders": "الطلبات المؤرشفة",
+    "Completed and cancelled orders are archived after 90 days. Records are retained.": "تؤرشف الطلبات المكتملة والملغاة بعد 90 يوماً مع الاحتفاظ بالسجلات.",
+    "Search orders": "البحث عن الطلبات",
+    "Order number or customer name": "رقم الطلب أو اسم العميل",
+    "Order type": "نوع الطلب",
+    "Individual": "فردي",
+    "From date": "من تاريخ",
+    "To date": "إلى تاريخ",
+    "View order": "عرض الطلب",
+    "No matching orders.": "لا توجد طلبات مطابقة.",
+    "Back to orders": "العودة إلى الطلبات",
+    "All statuses": "كل الحالات",
+    "All types": "كل الأنواع",
+    "Clear filters": "مسح الفلاتر",
+    "Matching orders: :count": "الطلبات المطابقة: :count",
+    "Ready for pickup": "جاهز للاستلام"
 }
