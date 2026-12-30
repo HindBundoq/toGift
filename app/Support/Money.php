@@ -2,9 +2,21 @@
 
 namespace App\Support;
 
-// JOD has 3 decimals: 1 JOD = 1000 fils. Stripe also expects fils.
+// Application amounts use JOD: 1 JOD = 1000 fils.
 class Money
 {
+    // Fixed conversion for the USD sandbox demonstration, not a live FX quote.
+    public const DEMO_USD_CENTS_PER_JOD = 141;
+
+    public static function stripeMinorAmount(string|int|float $amount, string $currency): int
+    {
+        return match ($currency) {
+            'jod' => self::toFils($amount),
+            'usd' => (int) round(self::toFils($amount) * self::DEMO_USD_CENTS_PER_JOD / 1000),
+            default => throw new \InvalidArgumentException('Unsupported Stripe checkout currency.'),
+        };
+    }
+
     public static function toFils(string|int|float|null $amount): int
     {
         return (int) round(((float) $amount) * 1000);

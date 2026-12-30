@@ -46,6 +46,7 @@
                                 </div>
                                 <div id="amount-help" class="form-text">{{ __("From :min JOD up to the :remaining JOD still needed. If the deadline passes before it's fully funded, everyone is refunded automatically.", ['min' => $minContribution, 'remaining' => $remaining]) }}</div>
                                 @error('amount')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                <x-stripe-currency-note />
                             </form>
                         @else
                             <div class="alert alert-info">{{ __('Fully covered, just waiting for the last payments to confirm.') }}</div>

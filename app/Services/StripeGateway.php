@@ -16,14 +16,22 @@ class StripeGateway
      */
     public function createCheckoutSession(Payment $payment, string $title, string $successUrl, string $cancelUrl): array
     {
+        $currency = strtolower((string) config('services.stripe.currency'));
+        $secret = (string) config('services.stripe.secret');
+
+        // Never use the fixed demonstration rate with a live Stripe key.
+        if ($currency === 'usd' && ! str_starts_with($secret, 'sk_test_') && ! str_starts_with($secret, 'rk_test_')) {
+            throw new \LogicException('USD demo checkout requires a Stripe test key.');
+        }
+
         $session = $this->client()->checkout->sessions->create([
             'mode' => 'payment',
             'customer_email' => $payment->user->email,
             'line_items' => [[
                 'quantity' => 1,
                 'price_data' => [
-                    'currency' => config('services.stripe.currency'),
-                    'unit_amount' => Money::toFils($payment->amount),
+                    'currency' => $currency,
+                    'unit_amount' => Money::stripeMinorAmount($payment->amount, $currency),
                     'product_data' => ['name' => $title],
                 ],
             ]],

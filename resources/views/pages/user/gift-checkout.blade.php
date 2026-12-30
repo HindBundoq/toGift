@@ -41,6 +41,7 @@
                         <dt class="col-7 fw-normal text-secondary">{{ __('Delivery') }}</dt><dd class="col-5 text-end"><x-money :amount="$deliveryFee" /></dd>
                         <dt class="col-7 border-top pt-2 fs-6">{{ __('Total') }}</dt><dd class="col-5 text-end border-top pt-2 fs-6 fw-bold text-cherry"><x-money :amount="$total" /></dd>
                     </dl>
+                    <x-stripe-currency-note :amount="$total" />
                 </div>
             </div>
         </div>
