@@ -34,7 +34,11 @@ class StoreMessageController extends Controller
     {
         $this->thread($request,$store);
         $data = $request->validate(['body'=>'required|string|max:2000']);
+        $alreadyUnread = $this->thread($request, $store)->where('from_store', false)->whereNull('read_at')->exists();
         DB::table('store_messages')->insert(['store_id'=>$store->id,'customer_id'=>$request->user()->id,'from_store'=>false,'body'=>$data['body'],'created_at'=>now(),'updated_at'=>now()]);
+        if (! $alreadyUnread) {
+            $store->owner->notify(new \App\Notifications\VendorActivity('message', $request->user()->id));
+        }
         return response()->json(['ok'=>true],201);
     }
 }

@@ -28,6 +28,12 @@ class ProfileUpdateRequest extends FormRequest
             'wishlist_visibility' => [$personal ? 'required' : 'prohibited', 'in:public,followers'],
         ];
 
+        if ($this->routeIs('vendor.settings.update')) {
+            return array_intersect_key($rules, array_flip([
+                'first_name', 'last_name', 'username', 'email', 'avatar',
+            ]));
+        }
+
         if ($personal && $this->has('settings_section')) {
             $sections = [
                 'profile' => ['first_name', 'last_name', 'username', 'email', 'bio'],

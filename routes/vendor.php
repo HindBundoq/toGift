@@ -16,6 +16,13 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 Route::middleware(['auth', \App\Http\Middleware\EnsureStoreOwner::class, 'verified'])->prefix('vendor')->name('vendor.')->group(function () {
     Route::get('/', [Vendor\DashboardController::class, 'index'])->name('dashboard');
 
+    Route::get('/settings', [\App\Http\Controllers\ProfileController::class, 'editVendor'])->name('settings.edit');
+    Route::patch('/settings', [\App\Http\Controllers\ProfileController::class, 'update'])->name('settings.update');
+
+    Route::get('/notifications', [Vendor\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [Vendor\NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::post('/notifications/{id}', [Vendor\NotificationController::class, 'open'])->name('notifications.open');
+
     Route::get('/store', [Vendor\StoreController::class, 'edit'])->name('store.edit');
     Route::put('/store', [Vendor\StoreController::class, 'update'])->name('store.update');
     Route::post('/store/sustainability', [Vendor\SustainabilityController::class, 'store'])->middleware('throttle:15,1')->name('store.sustainability.store');

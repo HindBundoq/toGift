@@ -150,7 +150,8 @@ class GroupGiftService
 
         $groupGift->forceFill(['status' => 'completed', 'completed_at' => now()])->save();
 
-        DB::afterCommit(function () use ($groupGift) {
+        DB::afterCommit(function () use ($groupGift, $product, $order) {
+            $product->store->owner->notify(new \App\Notifications\VendorActivity('order', $order->id));
             foreach ($this->participants($groupGift) as $user) {
                 $user->notify(new GroupGiftCompleted($groupGift));
             }

@@ -5,6 +5,7 @@
     @include('partials.head', ['title' => $title ?? __('owner.title')])
     @vite('resources/js/dashboard.js')
     <link rel="stylesheet" href="{{ asset('css/owner-dashboard.css') }}">
+    <script src="{{ asset('js/owner-settings.js') }}"></script>
 </head>
 <body>
 <div class="dash owner-dashboard" data-dash>
@@ -18,7 +19,7 @@
                 ['orders', 'vendor.orders.index', 'clipboard-check'],
                 ['inbox', 'vendor.inbox', 'chat-dots'],
                 ['subscription', 'vendor.subscription', 'credit-card'],
-                ['settings', 'profile.edit', 'gear'],
+                ['settings', 'vendor.settings.edit', 'gear'],
             ];
         @endphp
         @foreach($links as [$label, $routeName, $icon])
@@ -41,7 +42,7 @@
             <strong>{{ $title ?? __('owner.title') }}</strong>
             <div class="owner-top-actions">
                 <form method="POST" action="{{ route('locale.update') }}">@csrf<input type="hidden" name="locale" value="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}"><button class="btn btn-light" type="submit">{{ __('owner.language') }}</button></form>
-                <a href="{{ route('notifications.index') }}" class="btn btn-light" aria-label="{{ __('owner.notifications') }}"><i class="bi bi-bell"></i></a>
+                <a href="{{ route('vendor.notifications.index') }}" class="btn btn-light" aria-label="{{ __('owner.notifications') }}"><i class="bi bi-bell"></i> {{ \App\Http\Controllers\Vendor\NotificationController::query(auth()->user())->whereNull('read_at')->count() }}</a>
                 <x-avatar :user="auth()->user()" :size="38" />
             </div>
         </header>

@@ -75,7 +75,8 @@ class GiftService
         $item?->forceFill(['gifted_at' => now(), 'reserved_by' => null, 'reserved_until' => null])->save();
         $order->forceFill(['status' => 'paid', 'paid_at' => now()])->save();
 
-        DB::afterCommit(function () use ($order) {
+        DB::afterCommit(function () use ($order, $product) {
+            $product->store->owner->notify(new \App\Notifications\VendorActivity('order', $order->id));
             $order->sender->notify(new GiftSent($order));
             $order->recipient->notify(new GiftReceived($order));
         });

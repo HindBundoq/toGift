@@ -20,17 +20,29 @@ class ProfileController extends Controller
         ]);
     }
 
+    public function editVendor(Request $request): View
+    {
+        $user = $request->user();
+        $store = $user->store;
+        abort_unless($user->is_active && $store, 403);
+
+        return view('pages.vendor.settings', compact('user', 'store'));
+    }
+
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
 
-        $section = $user->isPersonal() ? $request->validated('settings_section') : null;
+        $vendorSettings = $request->routeIs('vendor.settings.update');
+        abort_if($vendorSettings && (! $user->is_active || ! $user->store), 403);
+
+        $section = $vendorSettings ? 'vendor_account' : ($user->isPersonal() ? $request->validated('settings_section') : null);
         $user->fill($request->safe()->except(['avatar', 'remove_avatar', 'cover', 'remove_cover', 'settings_section', 'occasion_reminders']));
         if ($section === null || $section === 'privacy') {
             $user->occasion_reminders = $request->boolean('occasion_reminders');
         }
         $oldAvatar = $user->avatar_path;
-        if (($section === null || $section === 'avatar') && $request->hasFile('avatar')) {
+        if (($section === null || in_array($section, ['avatar', 'vendor_account'], true)) && $request->hasFile('avatar')) {
             $user->avatar_path = ImageStore::replace($request->file('avatar'), null, 'avatars');
             abort_unless($user->avatar_path, 500);
         } elseif ($user->isPersonal() && ($section === null || $section === 'avatar') && $request->boolean('remove_avatar')) {
@@ -63,6 +75,6 @@ class ProfileController extends Controller
             return redirect()->route('profiles.show', $user)->with('success', __('Settings saved.'));
         }
 
-        return redirect()->route('profile.edit')->with('success', __('Settings saved.'));
+        return redirect()->route($vendorSettings ? 'vendor.settings.edit' : 'profile.edit')->with('success', __('Settings saved.'));
     }
 }
