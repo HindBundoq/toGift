@@ -17,13 +17,35 @@ class ReviewController extends Controller
     public function index(Request $request): View
     {
         $status = $request->string('status', 'flagged')->toString();
+        if (! in_array($status, ['pending', 'approved', 'flagged', 'rejected', 'all'], true)) {
+            $status = 'flagged';
+        }
+        if ($status === 'pending') {
+            $status = 'flagged';
+        }
+        $search = trim($request->string('q')->toString());
+        $userId = $request->integer('user_id');
+        $rating = $request->integer('rating');
 
         return view('pages.admin.reviews', [
             'reviews' => Review::with(['user', 'product'])
-                ->when(in_array($status, ['pending', 'approved', 'flagged', 'rejected'], true), fn ($q) => $q->where('moderation_status', $status))
+                ->when($status === 'flagged', fn ($q) => $q->whereIn('moderation_status', ['flagged', 'pending']))
+                ->when(in_array($status, ['approved', 'rejected'], true), fn ($q) => $q->where('moderation_status', $status))
+                ->when($userId, fn ($q) => $q->where('user_id', $userId))
+                ->when($search !== '', function ($query) use ($search) {
+                    $query->where(function ($query) use ($search) {
+                        $query->where('comment', 'like', '%'.$search.'%')
+                            ->orWhereHas('product', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
+                            ->orWhereHas('user', fn ($q) => $q->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%'.$search.'%']));
+                    });
+                })
+                ->when($rating >= 1 && $rating <= 5, fn ($q) => $q->where('rating', $rating))
                 ->latest()->paginate(20)->withQueryString(),
             'status' => $status,
-            'counts' => Review::selectRaw('moderation_status, count(*) as total')->groupBy('moderation_status')->pluck('total', 'moderation_status'),
+            'userId' => $userId,
+            'search' => $search,
+            'rating' => $rating,
+            'counts' => Review::when($userId, fn ($q) => $q->where('user_id', $userId))->selectRaw('moderation_status, count(*) as total')->groupBy('moderation_status')->pluck('total', 'moderation_status'),
         ]);
     }
 

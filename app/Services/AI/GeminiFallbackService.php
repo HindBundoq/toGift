@@ -81,7 +81,7 @@ class GeminiFallbackService
                 throw new RuntimeException('Gemini returned an empty response.');
             }
 
-            Log::info('Gemini gift assistant completed.', ['model' => $model]);
+            Log::info('Gemini request completed.', ['model' => $model]);
 
             return trim($text);
         }
