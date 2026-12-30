@@ -14,6 +14,20 @@ abstract class TestCase extends BaseTestCase
 {
     protected FakeStripeGateway $stripe;
 
+    public function createApplication()
+    {
+        $app = parent::createApplication();
+        $connection = $app->make('db')->connection();
+
+        if (! $app->environment('testing') || $connection->getDriverName() !== 'mysql'
+            || $connection->getDatabaseName() !== 'togift_test'
+            || $connection->selectOne('SELECT DATABASE() AS db')->db !== 'togift_test') {
+            throw new \RuntimeException('Tests must use the isolated togift_test database.');
+        }
+
+        return $app;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
