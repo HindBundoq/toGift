@@ -33,6 +33,7 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::patch('/orders/{order}/cancel', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
 
     Route::get('/group-gifts', [Admin\GroupGiftController::class, 'index'])->name('group-gifts.index');
+    Route::get('/group-gifts/{groupGift}', [Admin\GroupGiftController::class, 'show'])->name('group-gifts.show');
     Route::patch('/group-gifts/{groupGift}/cancel', [Admin\GroupGiftController::class, 'cancel'])->name('group-gifts.cancel');
 
     Route::get('/reviews', [Admin\ReviewController::class, 'index'])->name('reviews.index');
