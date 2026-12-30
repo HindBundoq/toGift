@@ -27,6 +27,7 @@ class HomeController extends Controller
             'suggestedPeople' => $user?->isPersonal() ? $people->for($user, 8) : collect(),
             'activity' => $user?->isPersonal() ? $feed->for($user) : null,
             'occasions' => $occasions->forToday(),
+            'occasionFeature' => $occasions->promotion(),
             'featured' => $personal ? collect() : $featuredProducts->forHomepage(),
             'stores' => Store::selling()->withCount(['products' => fn ($q) => $q->available()])->latest('approved_at')->take(4)->get(),
             'homeStats' => $user === null ? [

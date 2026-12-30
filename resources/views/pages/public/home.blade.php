@@ -78,8 +78,8 @@
     @endguest
 
     @if($occasions->isNotEmpty())
-        @php($occasionFeature = $occasions->firstWhere('slug', 'birthday') ?? $occasions->first())
         <section class="home-v2-occasions" aria-labelledby="occasion-title">
+            @if($occasionFeature)
             <a class="home-v2-occasions__feature" data-reveal href="{{ route('products.index', ['occasion' => $occasionFeature->slug]) }}">
                 <x-home-v2-occasion-media :occasion="$occasionFeature" />
                 <span class="home-v2-feature-caption">
@@ -87,11 +87,19 @@
                     <span>{{ __('Explore gifts') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                 </span>
             </a>
+            @else
+                <a class="home-v2-occasions__feature" href="{{ route('products.index') }}">
+                    <span class="home-v2-feature-caption">
+                        <strong>{{ __('Discover gifts') }}</strong>
+                        <span>{{ __('Explore gifts') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    </span>
+                </a>
+            @endif
             <div class="home-v2-occasions__index">
                 <h2 id="occasion-title">{{ __('Shop by occasion') }}</h2>
                 <a class="home-v2-link" href="{{ route('occasions.index') }}">{{ __('All occasions') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 <div class="home-v2-occasions__list">
-                    @foreach($occasions->reject(fn ($occasion) => $occasion->id === $occasionFeature->id) as $occasion)
+                    @foreach($occasions->reject(fn ($occasion) => $occasion->id === $occasionFeature?->id) as $occasion)
                         <a class="home-v2-occasion-row" data-reveal href="{{ route('products.index', ['occasion' => $occasion->slug]) }}">
                             <x-home-v2-occasion-media :occasion="$occasion" />
                             <span>{{ __($occasion->name) }}</span>

@@ -13,13 +13,23 @@ class HomeOccasions
     public function forToday(): Collection
     {
         $priority = array_flip(config('occasions.featured'));
-        $dated = Occasion::active()->public()->whereIn('slug', array_keys($priority))->get();
+        $dated = Occasion::active()->public()->orderBy('name')->get();
 
         $inSeason = $this->inSeason($dated);
 
-        $remaining = $dated->whereNotIn('id', $inSeason->pluck('id'))->sortBy(fn (Occasion $occasion) => $priority[$occasion->slug]);
+        $remaining = $dated->whereNotIn('id', $inSeason->pluck('id'))->sortBy(fn (Occasion $occasion) => $priority[$occasion->slug] ?? count($priority));
 
         return $inSeason->concat($remaining)->take(6)->values();
+    }
+
+    // One seasonal cover, only when customers can actually shop for gifts.
+    public function promotion(): ?Occasion
+    {
+        $eligible = Occasion::active()->public()
+            ->whereHas('products', fn ($query) => $query->available())
+            ->orderBy('id')->get();
+
+        return $this->inSeason($eligible)->first();
     }
 
     // Shared by the home and occasions pages. Excludes events outside their shopping window.

@@ -24,6 +24,7 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::patch('/products/{product}/block', [Admin\ProductController::class, 'block'])->name('products.block');
 
     Route::resource('categories', Admin\CategoryController::class)->except(['show', 'destroy']);
+    Route::patch('occasions/{occasion}/visibility', [Admin\OccasionController::class, 'visibility'])->name('occasions.visibility');
     Route::resource('occasions', Admin\OccasionController::class)->except(['show', 'destroy']);
 
     Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');

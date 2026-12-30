@@ -15,7 +15,7 @@ class OccasionController extends Controller
     public function index(Request $request, HomeOccasions $homeOccasions): View
     {
         $seasons = config('occasions.featured');
-        $occasions = Occasion::active()->public()->whereIn('slug', $seasons)->get();
+        $occasions = Occasion::active()->public()->get();
         $public = $occasions->where('is_personal', false)
             ->sortBy('name')
             ->sortBy(function (Occasion $occasion) use ($seasons) {
@@ -28,7 +28,7 @@ class OccasionController extends Controller
         $filter = $request->validate(['season' => ['nullable', 'string', 'max:80']]);
         // A deliberate card choice is always browsable, even outside its shopping window.
         $selected = $public->firstWhere('slug', $filter['season'] ?? null)
-            ?? $homeOccasions->inSeason($public)->first();
+            ?? $homeOccasions->promotion();
         $gifts = collect();
         $stores = collect();
 

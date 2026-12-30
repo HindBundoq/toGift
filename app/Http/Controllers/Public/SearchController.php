@@ -86,7 +86,6 @@ class SearchController extends Controller
 
         if (in_array($type, ['all', 'occasions'], true)) {
             $occasions = Occasion::active()->public()
-                ->whereIn('slug', config('occasions.featured'))
                 ->where(fn ($query) => $query
                     ->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
                     ->orWhereRaw("slug LIKE ? ESCAPE '!'", [$pattern])

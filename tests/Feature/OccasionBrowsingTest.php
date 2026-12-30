@@ -32,10 +32,10 @@ class OccasionBrowsingTest extends TestCase
         $this->occasion('New Year', 'new-year', date: '2000-01-01', recurring: true);
 
         $this->travelTo(Carbon::parse('2026-12-15 09:00:00', 'Asia/Amman'));
-        $this->assertSame(['christmas', 'ramadan'], app(HomeOccasions::class)->forToday()->pluck('slug')->all());
+        $this->assertSame(['christmas', 'new-year', 'ramadan'], app(HomeOccasions::class)->forToday()->pluck('slug')->all());
 
         $this->travelTo(Carbon::parse('2027-02-15 09:00:00', 'Asia/Amman'));
-        $this->assertSame(['ramadan', 'christmas'], app(HomeOccasions::class)->forToday()->pluck('slug')->all());
+        $this->assertSame(['ramadan', 'christmas', 'new-year'], app(HomeOccasions::class)->forToday()->pluck('slug')->all());
     }
 
     public function test_mvp_occasions_are_consistent_and_preserve_personal_events_and_links(): void
@@ -100,6 +100,8 @@ class OccasionBrowsingTest extends TestCase
             ->assertDontSee('Shop by budget');
 
         $this->travelTo(Carbon::parse('2026-12-01 09:00:00', 'Asia/Amman'));
+        $this->get(route('occasions.index'))->assertViewHas('selected', fn ($selected) => $selected === null);
+        $this->product()->occasions()->attach($christmas->id);
         $this->get(route('occasions.index'))->assertOk()
             ->assertViewHas('selected', fn ($selected) => $selected->id === $christmas->id)
             ->assertSee('id="occasion-gifts"', false);
@@ -114,6 +116,10 @@ class OccasionBrowsingTest extends TestCase
     {
         $this->withoutVite();
         $ramadan = $this->occasion('Ramadan', 'ramadan', date: '2027-02-08');
+        $this->travelTo(Carbon::parse('2026-12-28 09:00:00', 'Asia/Amman'));
+        $product = $this->product();
+        $product->occasions()->attach($ramadan->id);
+        $product->store()->update(['subscription_ends_at' => now()->addMonths(3)]);
 
         foreach (['2026-12-28', '2027-02-15'] as $date) {
             $this->travelTo(Carbon::parse($date.' 09:00:00', 'Asia/Amman'));
@@ -121,6 +127,21 @@ class OccasionBrowsingTest extends TestCase
             $this->get(route('occasions.index'))->assertOk()
                 ->assertViewHas('selected', fn ($selected) => $selected->id === $ramadan->id);
         }
+    }
+
+    public function test_seasonal_promotion_requires_available_gifts(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-15 09:00:00', 'Asia/Amman'));
+        $christmas = $this->occasion('New public occasion', 'new-public-occasion', date: '2000-12-25', recurring: true);
+        $service = app(HomeOccasions::class);
+        $this->assertNull($service->promotion());
+
+        $product = $this->product();
+        $product->occasions()->attach($christmas->id);
+        $this->assertSame($christmas->id, $service->promotion()?->id);
+
+        $product->update(['stock' => 0]);
+        $this->assertNull($service->promotion());
     }
 
     public function test_auth_password_fields_have_visibility_controls(): void
