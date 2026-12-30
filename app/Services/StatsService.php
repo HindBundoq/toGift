@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\GroupGift;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use App\Support\Money;
@@ -54,6 +55,7 @@ class StatsService
             ],
             'series' => $this->series($inRange, $range, fn ($group) => round($group->sum(fn ($o) => (float) $o->product_price), 3)),
             'countSeries' => $this->series($inRange, $range, fn ($group) => $group->count()),
+            'activity' => $this->adminActivity($inRange, $range),
             'topProducts' => $inRange->groupBy('product_id')
                 ->map(fn ($g) => ['name' => $g->first()->product->name, 'count' => $g->count()])
                 ->sortByDesc('count')->take(5)->values(),
@@ -65,12 +67,19 @@ class StatsService
 
     public function forAdmin(array $range): array
     {
-        $orders = Order::whereIn('status', self::SOLD)->with('product:id,name,category_id')
+        $orders = Order::whereIn('status', self::SOLD)->with('product:id,name,category_id,slug')
             ->get(['id', 'product_id', 'product_price', 'delivery_fee', 'status', 'paid_at', 'group_gift_id']);
 
         $inRange = $orders->filter(fn ($o) => $o->paid_at?->gte($range['from']));
         $previous = $this->previousPeriod($orders, $range);
-        $categories = Category::pluck('name', 'id');
+        $categories = Category::active()->pluck('name', 'id');
+        $activeCategoryOrders = $inRange->filter(fn ($order) => $categories->has($order->product?->category_id));
+
+        $topProducts = $inRange->groupBy('product_id')
+            ->map(fn ($group) => ['id' => $group->first()->product_id, 'name' => $group->first()->product->name, 'slug' => $group->first()->product->slug, 'count' => $group->count()])
+            ->sortByDesc('count')->take(5)->values();
+        $listedIds = Product::listed()->whereIn('id', $topProducts->pluck('id'))->pluck('id')->all();
+        $topProducts = $topProducts->map(fn ($product) => $product + ['listed' => in_array($product['id'], $listedIds)]);
 
         $subscriptions = Payment::where('type', 'subscription')->where('status', 'paid')->where('paid_at', '>=', $range['from'])->sum('amount');
 
@@ -89,11 +98,14 @@ class StatsService
                 'individual' => $this->series($inRange->whereNull('group_gift_id'), $range, fn ($g) => $g->count()),
                 'group' => $this->series($inRange->whereNotNull('group_gift_id'), $range, fn ($g) => $g->count()),
             ],
-            'categories' => $inRange->groupBy(fn ($o) => $categories[$o->product->category_id] ?? 'Other')
-                ->map(fn ($g, $name) => ['name' => $name, 'count' => $g->count()])->sortByDesc('count')->values(),
-            'topProducts' => $inRange->groupBy('product_id')
-                ->map(fn ($g) => ['name' => $g->first()->product->name, 'count' => $g->count()])
-                ->sortByDesc('count')->take(5)->values(),
+            'activity' => $this->adminActivity($inRange, $range),
+            'activityIndividual' => $this->adminActivity($inRange->whereNull('group_gift_id'), $range),
+            'activityGroup' => $this->adminActivity($inRange->whereNotNull('group_gift_id'), $range),
+            'categories' => $activeCategoryOrders->groupBy(fn ($order) => $order->product->category_id)
+                ->map(fn ($group, $id) => ['name' => $categories[$id], 'count' => $group->count()])
+                ->sortByDesc('count')->values(),
+            'categoryExcludedCount' => $inRange->count() - $activeCategoryOrders->count(),
+            'topProducts' => $topProducts,
             'seasonal' => $this->seasonal($orders),
         ];
     }
@@ -134,6 +146,34 @@ class StatsService
         return ['labels' => $labels, 'values' => $values];
     }
 
+    // Compact admin trend: one total per day, week, fortnight or calendar month.
+    private function adminActivity(Collection $orders, array $range): array
+    {
+        $daily = $this->series($orders, $range, fn ($group) => $group->count());
+        $bucketSize = match ($range['key']) {
+            '30d' => 7,
+            '90d' => 14,
+            default => 1,
+        };
+        $labels = [];
+        $values = [];
+        $cursor = $range['from']->copy()->locale(app()->getLocale());
+
+        foreach (array_chunk($daily['values'], $bucketSize) as $bucket) {
+            $start = $cursor->copy();
+            $end = $start->copy()->addDays(count($bucket) - 1);
+            $labels[] = $range['monthly']
+                ? $start->translatedFormat('M Y')
+                : ($start->isSameDay($end)
+                    ? $start->translatedFormat('j M')
+                    : $start->translatedFormat('j M').' – '.$end->translatedFormat('j M'));
+            $values[] = array_sum($bucket);
+            $range['monthly'] ? $cursor->addMonth() : $cursor->addDays(count($bucket));
+        }
+
+        return ['labels' => $labels, 'values' => $values];
+    }
+
     // Gifts by calendar month over the last two years, to show seasonal peaks.
     private function seasonal(Collection $orders): array
     {
@@ -141,7 +181,7 @@ class StatsService
         $byMonth = $recent->groupBy(fn ($o) => (int) $o->paid_at->format('n'));
 
         return [
-            'labels' => collect(range(1, 12))->map(fn ($m) => Carbon::create(2000, $m)->format('M'))->all(),
+            'labels' => collect(range(1, 12))->map(fn ($m) => Carbon::create(2000, $m)->locale(app()->getLocale())->translatedFormat('M'))->all(),
             'values' => collect(range(1, 12))->map(fn ($m) => $byMonth->get($m, collect())->count())->all(),
         ];
     }

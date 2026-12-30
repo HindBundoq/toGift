@@ -72,3 +72,84 @@ document.querySelectorAll('canvas[data-chart]').forEach((canvas) => {
         },
     });
 });
+
+// Admin report controls are isolated from the vendor chart components.
+document.querySelectorAll('[data-admin-report]').forEach(report => {
+    const controls = report.querySelector('[data-report-controls]');
+    const graphic = report.querySelector('[data-report-graphic]');
+    const details = report.querySelector('[data-report-data]');
+    const table = details.querySelector('table');
+    const rows = [...table.tBodies[0].rows];
+    const pager = report.querySelector('[data-report-pagination]');
+    const previous = pager.querySelector('[data-report-prev]');
+    const next = pager.querySelector('[data-report-next]');
+    const pageLabel = pager.querySelector('[data-report-page]');
+    const view = controls.querySelector('[data-report-view]');
+    const pageSize = 8;
+    const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+    let page = 0;
+
+    function showPage() {
+        rows.forEach((row, index) => { row.hidden = index < page * pageSize || index >= (page + 1) * pageSize; });
+        pageLabel.textContent = `${page + 1} / ${pageCount}`;
+        previous.disabled = page === 0;
+        next.disabled = page >= pageCount - 1;
+        details.querySelector('.admin-report-table').scrollTop = 0;
+    }
+
+    function showMode(mode) {
+        const asTable = mode === 'table';
+        graphic.hidden = asTable;
+        details.hidden = !asTable;
+        details.open = asTable;
+        pager.hidden = !asTable || pageCount <= 1;
+        view.value = asTable ? 'table' : 'chart';
+        if (asTable) showPage();
+    }
+
+    previous.addEventListener('click', () => { if (page > 0) { page--; showPage(); } });
+    next.addEventListener('click', () => { if (page < pageCount - 1) { page++; showPage(); } });
+    view.addEventListener('change', () => showMode(view.value));
+
+    report.classList.add('is-enhanced');
+    controls.hidden = false;
+    showMode(view.value);
+});
+
+// The workbook is generated on demand; ExcelJS stays out of the initial dashboard bundle.
+const exportButton = document.querySelector('[data-admin-export]');
+if (exportButton) {
+    exportButton.hidden = false;
+    exportButton.addEventListener('click', async () => {
+        const error = document.querySelector('[data-admin-export-error]');
+        error.hidden = true;
+        exportButton.disabled = true;
+        exportButton.setAttribute('aria-busy', 'true');
+        try {
+            const { downloadAdminWorkbook } = await import('./modules/admin-report-export.js');
+            const payload = JSON.parse(document.querySelector('[data-admin-workbook]').textContent);
+            await downloadAdminWorkbook(payload);
+        } catch (cause) {
+            console.error('Admin report export failed:', cause);
+            error.hidden = false;
+        } finally {
+            exportButton.disabled = false;
+            exportButton.removeAttribute('aria-busy');
+        }
+    });
+}
+
+// The admin account menu is a native disclosure; enhance its dismiss behavior.
+const accountMenu = document.querySelector('[data-admin-account]');
+if (accountMenu) {
+    const trigger = accountMenu.querySelector('summary');
+    document.addEventListener('click', event => {
+        if (accountMenu.open && !accountMenu.contains(event.target)) accountMenu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && accountMenu.open) {
+            accountMenu.open = false;
+            trigger.focus();
+        }
+    });
+}
