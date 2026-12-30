@@ -346,3 +346,5 @@ html[dir="rtl"] .merchant-form .form-select { background-position:left .75rem ce
         transform: none;
     }
 }
+
+.merchant-entry-photo{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin-block-start:1rem}.merchant-progress{display:flex;gap:1rem;flex-wrap:wrap;padding-inline-start:1.5rem;margin-block:1rem;color:#716763}.merchant-progress [aria-current=step]{color:#861d3c;font-weight:700}

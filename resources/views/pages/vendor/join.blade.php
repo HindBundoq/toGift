@@ -1,6 +1,7 @@
 <x-layouts.app :title="__('merchant.sell_title')">
     <div class="container partner">
         <header class="partner__intro">
+            <img class="partner-photo" src="{{ asset('images/partner/boutique.webp') }}" alt="">
             <h1 id="partner-title">{{ __('merchant.sell_title') }}</h1>
             <div class="partner__offer">
                 <p class="partner__offer-trial">{{ __('merchant.free_trial', ['days' => config('wishly.subscription.trial_days')]) }}</p>

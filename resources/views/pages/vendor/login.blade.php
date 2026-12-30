@@ -23,7 +23,8 @@
             <h1>{{ __('merchant.headline') }}</h1>
             <p>{{ __('merchant.lead') }}</p>
             <a class="merchant-button merchant-button--outline" href="{{ route('vendor.apply') }}">{{ __('merchant.join') }}</a>
-            <div class="merchant-login-gifts" aria-hidden="true">
+            <img class="merchant-entry-photo" src="{{ asset('images/partner/boutique.webp') }}" alt="">
+            <div class="merchant-login-gifts d-none" aria-hidden="true">
                 <span class="merchant-login-gift gift-rose"><span class="gift-bow"></span></span>
                 <span class="merchant-login-gift gift-green"><span class="gift-bow"></span></span>
                 <span class="merchant-login-gift gift-ivory"><span class="gift-bow"></span></span>
