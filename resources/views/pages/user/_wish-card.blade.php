@@ -4,8 +4,8 @@
     $group = $item->activeGroupGift;
     $viewer = auth()->user();
 @endphp
-<article class="gift-card{{ ($homePreview ?? false) ? ' home-wish-card' : '' }}">
-    @unless($homePreview ?? false)<x-festive-gift-ribbon />@endunless
+<article class="gift-card{{ ($homePreview ?? false) ? ' home-wish-card' : '' }}{{ ($compactProfile ?? false) ? ' profile-wish-card' : '' }}">
+    @unless(($homePreview ?? false) || ($compactProfile ?? false))<x-festive-gift-ribbon />@endunless
     <div class="gift-card__media">
         @if($homePreview ?? false)
             <x-home-v2-product-media :product="$product" />

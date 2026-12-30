@@ -2,25 +2,9 @@
     @php($viewer = auth()->user())
     <div class="container pt-4" style="max-width:1100px">
         <section class="surface rounded-4 overflow-hidden border">
-        <div class="overflow-hidden position-relative" style="height:clamp(150px,24vw,250px);background:var(--wl-gradient-soft);border:1px solid var(--wl-border)">
-            @if($profile->cover_path)
-                <img src="{{ \App\Support\ImageStore::url($profile->cover_path) }}" alt="" class="w-100 h-100" style="object-fit:cover">
-            @else
-                <div class="h-100 d-flex align-items-center justify-content-center" style="color:var(--wl-cherry)"><i class="bi bi-gift display-1" aria-hidden="true"></i></div>
-            @endif
-            @if($isOwner)
-                <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="position-absolute" style="top:12px;inset-inline-end:12px;z-index:2">
-                    @csrf @method('PATCH')
-                    <input type="hidden" name="settings_section" value="cover">
-                    <input type="hidden" name="return_to_profile" value="1">
-                    <input type="file" name="cover" id="profile-cover-upload" class="visually-hidden" accept="image/jpeg,image/png,image/webp" onchange="if(this.files.length) this.form.requestSubmit()">
-                    <button type="button" class="btn btn-light rounded-circle shadow-sm" aria-label="{{ __('Cover photo') }}" title="{{ __('Cover photo') }}" onclick="document.getElementById('profile-cover-upload').click()"><i class="bi bi-pencil" aria-hidden="true"></i></button>
-                </form>
-            @endif
-        </div>
-        <div class="p-3 p-md-4 d-flex flex-column gap-3">
-            <div class="position-relative align-self-start" style="margin-top:-76px;z-index:1">
-                <x-avatar :user="$profile" :size="128" class="shadow-sm border border-4 border-white rounded-circle" />
+        <div class="p-3 p-md-4 d-flex flex-wrap align-items-center gap-3">
+            <div class="position-relative flex-shrink-0">
+                <x-avatar :user="$profile" :size="76" :initials="true" />
                 @if($isOwner)
                 <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="position-absolute" style="bottom:0;inset-inline-end:0;z-index:2">
                     @csrf @method('PATCH')
@@ -32,19 +16,20 @@
             @endif
             </div>
             @if($isOwner && $errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
-            <div class="flex-grow-1" style="min-width:0">
-                <h1 class="section-title mb-0">{{ $profile->full_name }}</h1>
+            <div class="flex-grow-1" style="min-width:180px">
+                <h1 class="h3 mb-0">{{ $profile->full_name }}</h1>
                 <p class="text-secondary mb-2">{{ '@'.$profile->username }}</p>
                 @if($profile->bio)<p class="mb-2" style="max-width:60ch">{{ $profile->bio }}</p>@endif
                 <p class="mb-0 small">
-                    <a href="{{ route('profiles.followers', $profile) }}" class="text-body text-decoration-none"><strong>{{ $profile->followers_count }}</strong> {{ __('Followers') }}</a> ·
-                    <a href="{{ route('profiles.following', $profile) }}" class="text-body text-decoration-none"><strong>{{ $profile->following_count }}</strong> {{ __('Following') }}</a>
+                    <a href="{{ route('profiles.followers', $profile->username) }}" class="text-body text-decoration-none"><strong>{{ $profile->followers_count }}</strong> {{ __('Followers') }}</a> ·
+                    <a href="{{ route('profiles.following', $profile->username) }}" class="text-body text-decoration-none"><strong>{{ $profile->following_count }}</strong> {{ __('Following') }}</a>
                 </p>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-glass" id="share-profile" data-url="{{ route('profiles.show', $profile) }}"><i class="bi bi-share" aria-hidden="true"></i> {{ __('Share profile') }}</button>
+                <button type="button" class="btn btn-glass" id="share-profile" data-url="{{ route('profiles.show', $profile->username) }}"><i class="bi bi-share" aria-hidden="true"></i> {{ __('Share profile') }}</button>
                 <span id="share-profile-status" role="status" class="small align-self-center"></span>
                 @if($isOwner)
+                    <a href="{{ route('orders.index') }}" class="btn btn-light">{{ __('My gifts') }}</a>
                     <a href="{{ route('profile.edit') }}" class="btn btn-primary"><i class="bi bi-pencil" aria-hidden="true"></i>{{ __('Edit profile') }}</a>
                 @elseif($viewer?->isPersonal())
                     <a class="btn btn-glass" href="{{ route('messages.show', $profile) }}"><i class="bi bi-chat-dots"></i> {{ __('Send message') }}</a>
@@ -61,15 +46,10 @@
         </section>
     </div>
 
-    <div class="container container-wide py-4">
-        <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="{{ __('Profile') }}">
-            <a class="btn btn-glass" href="#profile-wishes">{{ __('Wishlist') }}</a>
-            <a class="btn btn-glass" href="#profile-occasions">{{ __('Upcoming occasions') }}</a>
-            @if($isOwner)<a class="btn btn-glass" href="{{ route('orders.index') }}">{{ __('My gifts') }}</a>@endif
-        </nav>
+    <div class="container py-4" style="max-width:1100px">
         <div class="row g-4">
-            <div class="col-lg-8" id="profile-wishes">
-                <h2 class="h4 mb-3">{{ $isOwner ? __('Your wishlist') : __(":name's wishlist", ['name' => $profile->first_name]) }}</h2>
+            <div class="col-lg-8 order-2 order-lg-1" id="profile-wishes">
+                <h2 class="h5 mb-3">{{ $isOwner ? __('Your wishlist') : __(":name's wishlist", ['name' => $profile->first_name]) }}</h2>
                 @if(! $canView)
                     <x-empty icon="lock" :title="__('Only followers can see this wishlist')" :text="__('Follow :name to see what they\'re wishing for.', ['name' => $profile->first_name])" />
                 @elseif($items->isEmpty())
@@ -79,12 +59,12 @@
                 @else
                     <div class="row g-3">
                         @foreach($items as $item)
-                            <div class="col-sm-6 col-xl-4">@include('pages.user._wish-card', ['item' => $item, 'owner' => $isOwner])</div>
+                            <div class="col-6 col-md-4">@include('pages.user._wish-card', ['item' => $item, 'owner' => $isOwner, 'compactProfile' => true])</div>
                         @endforeach
                     </div>
                 @endif
             </div>
-            <aside class="col-lg-4" id="profile-occasions">
+            <aside class="col-lg-4 order-1 order-lg-2" id="profile-occasions">
                 <div class="surface p-3 p-lg-4">
                     <h2 class="h5 mb-3"><i class="bi bi-calendar-heart text-cherry" aria-hidden="true"></i> {{ __('Upcoming occasions') }}</h2>
                     @forelse($occasions as $o)
@@ -106,6 +86,14 @@
             </aside>
         </div>
     </div>
+    <style>
+        .profile-wish-card .gift-card__media { aspect-ratio: 4 / 3; }
+        .profile-wish-card .gift-card__body { padding: .75rem; }
+        .profile-wish-card .gift-card__title { font-size: .95rem; }
+        .profile-wish-card .wish-state { inset: auto .4rem .4rem; padding: .3rem; background: white; backdrop-filter: none; border-radius: .4rem; font-size: .75rem; text-align: center; }
+        .profile-wish-card .gift-card__price { white-space: nowrap; }
+        .profile-wish-card .btn { font-size: .75rem; }
+    </style>
     <script>
         document.getElementById('share-profile').addEventListener('click', async function () {
             const url = this.dataset.url;

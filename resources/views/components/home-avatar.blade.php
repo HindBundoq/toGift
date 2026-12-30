@@ -14,8 +14,9 @@
         'demo_user_039' => 'Tareq Saleh',
         'demo_user_019' => 'Hassan Shami',
     ];
-    $demoPhoto = 'images/home-v2/people/'.$user->username.'.webp';
-    if (!$url && ($demoNames[$user->username] ?? null) === $user->full_name && is_file(public_path($demoPhoto))) {
+    $demoKey = preg_match('/^demo\.user\.(\d+)@togift\.test$/', $user->email, $match) ? 'demo_user_'.$match[1] : $user->username;
+    $demoPhoto = 'images/home-v2/people/'.$demoKey.'.webp';
+    if (!$url && ($demoNames[$demoKey] ?? null) === $user->full_name && is_file(public_path($demoPhoto))) {
         $url = asset($demoPhoto);
     }
 @endphp
