@@ -10,7 +10,7 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $search = $request->string('q')->toString();
         $status = $request->string('status')->toString();
@@ -20,11 +20,10 @@ class UserController extends Controller
         $paid = fn ($q) => $q->where('status', 'paid')->whereIn('type', ['gift', 'contribution']);
         $orders = fn ($q) => $q->whereNull('group_gift_id')->whereIn('status', ['paid', 'preparing', 'ready', 'out_for_delivery', 'delivered']);
         $accountId = $request->integer('account');
-        $users = User::where('role', 'user')
-            ->when($accountId > 0, fn ($q) => $q->whereKey($accountId))
-            ->withCount(['followers', 'following', 'reviews', 'wishlistItems' => fn ($q) => $q->active(), 'sentOrders as orders_count' => $orders])
-            ->withSum(['payments as total_spent' => $paid], 'amount')
-            ->withCount(['payments as group_gifts_count' => fn ($q) => $q->where('type', 'contribution')->where('status', 'paid')->select(\Illuminate\Support\Facades\DB::raw('count(distinct group_gift_id)'))])
+        if ($accountId > 0) {
+            return redirect()->route('admin.users.show', $accountId);
+        }
+        $users = $this->withInsights(User::where('role', 'user'))
             ->when($search, fn ($q) => $q->where(fn ($w) => $w->where('email', 'like', "%{$search}%")
                 ->orWhere('username', 'like', "%{$search}%")->orWhere('first_name', 'like', "%{$search}%")->orWhere('last_name', 'like', "%{$search}%")))
             ->when(in_array($status, ['active', 'suspended'], true), fn ($q) => $q->where('is_active', $status === 'active'));
@@ -46,6 +45,28 @@ class UserController extends Controller
             'users' => $users->orderByDesc('id')->paginate(20)->withQueryString(),
             'accountId' => $accountId, 'search' => $search, 'status' => $status, 'segment' => $segment, 'sort' => $sort,
         ]);
+    }
+
+    public function show(Request $request, User $user): View
+    {
+        abort_unless($user->isPersonal(), 403);
+        $user = $this->withInsights(User::query())->findOrFail($user->id);
+
+        return view('pages.admin.user-show', [
+            'u' => $user,
+            'filters' => $request->only(['q', 'status', 'segment', 'sort', 'page']),
+        ]);
+    }
+
+    private function withInsights(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        $paid = fn ($q) => $q->where('status', 'paid')->whereIn('type', ['gift', 'contribution']);
+        $orders = fn ($q) => $q->whereNull('group_gift_id')->whereIn('status', ['paid', 'preparing', 'ready', 'out_for_delivery', 'delivered']);
+
+        return $query
+            ->withCount(['followers', 'following', 'reviews', 'wishlistItems' => fn ($q) => $q->active(), 'sentOrders as orders_count' => $orders])
+            ->withSum(['payments as total_spent' => $paid], 'amount')
+            ->withCount(['payments as group_gifts_count' => fn ($q) => $q->where('type', 'contribution')->where('status', 'paid')->select(\Illuminate\Support\Facades\DB::raw('count(distinct group_gift_id)'))]);
     }
 
     public function toggle(Request $request, User $user): RedirectResponse

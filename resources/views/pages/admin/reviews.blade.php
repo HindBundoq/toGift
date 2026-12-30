@@ -35,11 +35,11 @@
         <article class="surface p-3 mb-2 d-flex flex-wrap gap-3">
             <div class="flex-grow-1" style="min-width:0">
                 <div class="d-flex align-items-center gap-2 mb-3">
-                    <a href="{{ route('admin.users.index', ['account' => $r->user->id]) }}" class="text-decoration-none flex-shrink-0" title="{{ __('admin_users.details') }}">
+                    <a href="{{ route('admin.users.show', $r->user) }}" class="text-decoration-none flex-shrink-0" title="{{ __('admin_users.details') }}">
                         <x-avatar :user="$r->user" :size="40" :initials="true" />
                     </a>
                     <div class="flex-grow-1">
-                        <a class="fw-semibold text-decoration-none" href="{{ route('admin.users.index', ['account' => $r->user->id]) }}">{{ $r->user->full_name }}</a>
+                        <a class="fw-semibold text-decoration-none" href="{{ route('admin.users.show', $r->user) }}">{{ $r->user->full_name }}</a>
                         <div class="small text-secondary">{{ '@'.$r->user->username }} · {{ $r->created_at->format('d M Y') }}</div>
                     </div>
                     <span class="text-nowrap" aria-label="{{ $r->rating }} / 5">@for($i = 1; $i <= 5; $i++)<i class="bi bi-star{{ $i <= $r->rating ? '-fill' : '' }} text-warning small" aria-hidden="true"></i>@endfor</span>

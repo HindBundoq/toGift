@@ -46,7 +46,7 @@
                             <td class="text-end text-nowrap fw-semibold" dir="ltr">{{ number_format($u->total_spent ?? 0, 3) }} JOD</td>
                             <td><x-status-badge :status="$u->is_active ? 'active' : 'suspended'" /></td>
                             <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#account-{{ $u->id }}" title="{{ __('admin_users.manage') }}" aria-label="{{ __('admin_users.manage') }}: {{ $u->full_name }}"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                                <a class="btn btn-sm btn-light" href="{{ route('admin.users.show', ['user' => $u->id] + request()->only(['q', 'status', 'segment', 'sort', 'page'])) }}" title="{{ __('admin_users.manage') }}" aria-label="{{ __('admin_users.manage') }}: {{ $u->full_name }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
                             </td>
                         </tr>
                     @empty
@@ -57,45 +57,4 @@
         </div>
     </div>
     <div class="mt-3">{{ $users->links() }}</div>
-    @foreach($users as $u)
-        <div class="modal fade" id="account-{{ $u->id }}" tabindex="-1" aria-labelledby="account-title-{{ $u->id }}" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-                <form method="POST" action="{{ route('admin.users.toggle', $u) }}">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="action" value="{{ $u->is_active ? 'suspend' : 'restore' }}">
-                    <div class="modal-header"><h2 class="modal-title fs-5" id="account-title-{{ $u->id }}">{{ __('admin_users.details') }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('admin_users.cancel') }}"></button></div>
-                    <div class="modal-body">
-                        <p class="fw-semibold mb-1">{{ $u->full_name }}</p><p class="text-secondary">{{ $u->email }} · {{ '@'.$u->username }}</p>
-                        <div class="row g-3 mb-3">
-                            @foreach(['spent' => number_format($u->total_spent ?? 0, 3).' JOD', 'orders' => $u->orders_count, 'followers' => $u->followers_count, 'following' => $u->following_count, 'wishlist' => $u->wishlist_items_count, 'groups' => $u->group_gifts_count, 'joined' => $u->created_at->format('j M Y')] as $key => $value)
-                                <div class="col-6"><div class="small text-secondary">{{ __('admin_users.'.$key) }}</div><div class="fw-semibold text-nowrap">{{ $value }}</div></div>
-                            @endforeach
-                        </div>
-                        <div class="d-flex flex-wrap gap-3 mb-3">
-                            <a href="{{ route('admin.reviews.index', ['user_id' => $u->id, 'status' => 'all']) }}">{{ __('admin_users.reviews') }} ({{ $u->reviews_count }})</a>
-                            <a href="{{ route('admin.orders.index', ['sender_id' => $u->id]) }}">{{ __('admin_users.history') }}</a>
-                        </div>
-                        @if($u->is_active)
-                            <a href="{{ route('profiles.show', $u->username) }}" target="_blank" rel="noopener">{{ __('admin_users.public_profile') }}</a>
-                        @endif
-                        <hr>
-                        <p>{{ $u->is_active ? __('admin_users.suspend_help') : __('admin_users.restore_help') }}</p>
-                        @if($u->is_active)
-                            <label class="form-label" for="reason-{{ $u->id }}">{{ __('admin_users.reason') }}</label>
-                            <textarea class="form-control" id="reason-{{ $u->id }}" name="reason" required maxlength="500" rows="3"></textarea>
-                        @endif
-                    </div>
-                    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ __('admin_users.cancel') }}</button><button class="btn {{ $u->is_active ? 'btn-danger' : 'btn-primary' }}">{{ $u->is_active ? __('admin_users.suspend') : __('admin_users.restore') }}</button></div>
-                </form>
-            </div></div>
-        </div>
-    @endforeach
-    @if($accountId && $users->isNotEmpty())
-        <script>
-            window.addEventListener('load', function () {
-                document.querySelector('[data-bs-target="#account-{{ $users->first()->id }}"]')?.click();
-            });
-        </script>
-    @endif
 </x-layouts.dashboard>

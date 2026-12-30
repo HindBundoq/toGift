@@ -10,6 +10,7 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [Admin\UserController::class, 'show'])->name('users.show');
     Route::patch('/users/{user}/active', [Admin\UserController::class, 'toggle'])->name('users.toggle');
 
     Route::get('/stores', [Admin\StoreController::class, 'index'])->name('stores.index');
