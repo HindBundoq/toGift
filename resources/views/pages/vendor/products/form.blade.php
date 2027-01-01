@@ -35,7 +35,11 @@
             <div class="alert alert-warning">{{ __('owner_add_product.subscription') }} <a href="{{ route('vendor.subscription') }}">{{ __('owner_products.renew') }}</a></div>
         @endunless
         @if($editing && $product->status === 'blocked')
-            <div class="alert alert-warning">{{ __('owner_add_product.blocked_notice') }}</div>
+            <div class="alert alert-warning">
+                <p class="mb-1">{{ __('owner_add_product.blocked_notice') }}</p>
+                <strong>{{ __('admin_gifts.block_reason') }}:</strong>
+                <span class="text-break">{{ $product->blocked_reason ?? __('admin_gifts.reason_unavailable') }}</span>
+            </div>
         @endif
 
         <form id="owner-add-product" method="POST"

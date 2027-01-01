@@ -1,5 +1,7 @@
 <?php
 return [
+    'Gift blocked' => 'تم حظر الهدية',
+    'Gift unblocked' => 'تم فك حظر الهدية',
     'all' => 'الكل',
     'unread' => 'غير مقروء',
     'read_all' => 'تحديد الكل كمقروء',

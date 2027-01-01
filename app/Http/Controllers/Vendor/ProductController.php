@@ -149,14 +149,16 @@ class ProductController extends Controller
     {
         $this->authorizeOwner($request, $product);
 
-        if ($product->status === 'blocked') {
-            return back()->with('error', 'This gift was blocked by toGift. Contact support to review it.');
-        }
+        return DB::transaction(function () use ($product) {
+            $locked = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status === 'blocked') {
+                return back()->with('error', 'This gift was blocked by toGift. Contact support to review it.');
+            }
+            $locked->status = $locked->status === 'active' ? 'inactive' : 'active';
+            $locked->save();
 
-        $product->status = $product->status === 'active' ? 'inactive' : 'active';
-        $product->save();
-
-        return back()->with('success', $product->status === 'active' ? 'Gift is visible again.' : 'Gift hidden from shoppers.');
+            return back()->with('success', $locked->status === 'active' ? 'Gift is visible again.' : 'Gift hidden from shoppers.');
+        });
     }
 
     private function authorizeOwner(Request $request, Product $product): void

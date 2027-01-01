@@ -1,5 +1,7 @@
 <?php
 return [
+    'Gift blocked' => 'Gift blocked',
+    'Gift unblocked' => 'Gift unblocked',
     'all' => 'All',
     'unread' => 'Unread',
     'read_all' => 'Mark all as read',

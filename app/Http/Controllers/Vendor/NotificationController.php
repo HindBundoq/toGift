@@ -26,7 +26,17 @@ class NotificationController extends Controller
         $notification->markAsRead();
         $store = $request->user()->store;
         if ($notification->type === VendorActivity::class && $store->isApproved()) {
-            return redirect()->route(($notification->data['icon'] ?? '') === 'chat-dots' ? 'vendor.inbox' : 'vendor.orders.index');
+            if (($notification->data['icon'] ?? '') === 'gift' && isset($notification->data['product_id'])) {
+                $product = $store->products()->find($notification->data['product_id']);
+                if ($product) {
+                    return redirect()->route('vendor.products.edit', $product);
+                }
+            }
+            return redirect()->route(match ($notification->data['icon'] ?? '') {
+                'chat-dots' => 'vendor.inbox',
+                'gift' => 'vendor.products.index',
+                default => 'vendor.orders.index',
+            });
         }
         return redirect()->route(in_array($notification->type, [SubscriptionRenewed::class, SubscriptionExpiring::class], true) ? 'vendor.subscription' : 'vendor.dashboard');
     }
