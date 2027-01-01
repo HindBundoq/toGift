@@ -56,5 +56,5 @@
             </table>
         </div>
     </div>
-    <div class="mt-3">{{ $users->links() }}</div>
+    <x-admin.pagination :paginator="$users" summary="admin_pagination.users" />
 </x-layouts.dashboard>

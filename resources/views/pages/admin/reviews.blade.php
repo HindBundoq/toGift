@@ -68,5 +68,5 @@
     @empty
         <x-empty icon="chat-square-heart" :title="$search !== '' || $rating ? __('No matching reviews') : ($status === 'flagged' ? __('No reviews need attention') : __('No reviews in this section'))" />
     @endforelse
-    <div class="mt-3">{{ $reviews->links() }}</div>
+    <x-admin.pagination :paginator="$reviews" summary="admin_pagination.reviews" />
 </x-layouts.dashboard>

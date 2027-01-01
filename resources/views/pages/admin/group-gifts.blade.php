@@ -33,5 +33,5 @@
             </tr>
         @empty<tr><td colspan="6" class="text-center text-secondary py-4">{{ $ar ? 'لا توجد هدايا جماعية مطابقة.' : 'No matching group gifts.' }}</td></tr>@endforelse</tbody>
     </table></div></div>
-    <div class="mt-3">{{ $groupGifts->links() }}</div>
+    <x-admin.pagination :paginator="$groupGifts" summary="admin_pagination.group_gifts" />
 </x-layouts.dashboard>
