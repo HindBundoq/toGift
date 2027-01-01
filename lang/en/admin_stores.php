@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'details_title' => 'Store details',
+    'view_cover' => 'View cover photo',
+    'view_logo' => 'View store logo',
+    'image_preview' => 'Store image preview',
+    'close_preview' => 'Close preview',
+
+    'open_orders' => 'Open orders', 'blocked_gifts' => 'Blocked gifts: :count',
+    'view_gifts' => 'View gifts', 'view_orders' => 'View orders',
+    'management' => 'Store management', 'suspension' => 'Suspension details',
+    'visibility_short' => ['visible' => 'Visible', 'hidden' => 'Hidden'],
     'title' => 'Stores', 'intro' => 'Review applications and manage marketplace stores.',
     'status_filters' => 'Filter by store status', 'directory' => 'Store directory',
     'results' => '{0} No stores|{1} :count store|[2,*] :count stores',

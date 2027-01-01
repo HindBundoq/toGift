@@ -22,6 +22,7 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::patch('/stores/{store}/sustainability/{claim}', [Admin\SustainabilityController::class, 'update'])->name('stores.sustainability.update');
 
     Route::get('/products', [Admin\ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/{product}', [Admin\ProductController::class, 'show'])->name('products.show');
     Route::patch('/products/{product}/block', [Admin\ProductController::class, 'block'])->name('products.block');
 
     Route::resource('categories', Admin\CategoryController::class)->except(['show', 'destroy']);

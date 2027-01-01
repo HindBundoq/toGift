@@ -77,7 +77,7 @@ class StoreController extends Controller
         $range = $stats->range($request->string('range')->toString());
 
         return view('pages.admin.stores.show', [
-            'store' => $store->load(['owner', 'sustainabilityClaims'])->loadCount(['products', 'followers']),
+            'store' => $store->load(['owner', 'sustainabilityClaims'])->loadCount(['products', 'products as blocked_products_count' => fn ($query) => $query->where('status', 'blocked')]),
             'range' => $range,
             'insights' => $stats->forStore($store, $range),
             'documentAvailable' => $this->hasDocument($store),

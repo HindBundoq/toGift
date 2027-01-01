@@ -55,7 +55,7 @@
                 @endif
             @endforeach
             <div class="mt-auto pt-3 d-grid gap-1">
-                <a href="{{ route('home') }}" class="dash-link" title="{{ $isAdmin ? __('admin_dashboard.site') : 'View site' }}"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="dash-label">{{ $isAdmin ? __('admin_dashboard.site') : 'View toGift' }}</span></a>
+                <a href="{{ route('home') }}" @if($isAdmin) target="_blank" rel="noopener noreferrer" @endif class="dash-link" title="{{ $isAdmin ? __('admin_dashboard.site') : 'View site' }}"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="dash-label">{{ $isAdmin ? __('admin_dashboard.site') : 'View toGift' }}</span></a>
                 @unless($isAdmin)
                 <a href="{{ route('profile.edit') }}" class="dash-link" title="{{ $isAdmin ? __('admin_dashboard.settings') : 'Settings' }}"><i class="bi bi-gear" aria-hidden="true"></i><span class="dash-label">{{ $isAdmin ? __('admin_dashboard.settings') : 'Settings' }}</span></a>
                 <form method="POST" action="{{ route('logout') }}">@csrf

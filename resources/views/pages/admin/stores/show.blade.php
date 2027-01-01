@@ -1,37 +1,89 @@
-<x-layouts.dashboard :title="$store->name" area="admin">
+<x-layouts.dashboard :title="__('admin_stores.details_title')" area="admin">
     @php
+        $cover = \App\Support\StoreMedia::cover($store);
+        $logo = \App\Support\StoreMedia::logo($store);
         $kpis = collect($insights['kpis'])->keyBy('label');
-        $showInsights = $store->isApproved() || $store->approved_at || $insights['statuses']->sum() > 0;
+        $showInsights = $store->isApproved() || ($store->status === 'suspended' && ($store->approved_at || $insights['statuses']->sum() > 0));
         $needsReview = $store->status === 'pending' || ($store->status === 'suspended' && !$store->approved_at);
+        $openOrders = $insights['statuses']->except('delivered')->sum();
         $sub = !$store->subscription_ends_at ? 'not_started' : ($store->hasActiveSubscription() ? 'active' : 'expired');
     @endphp
-    <div class="admin-workspace admin-stores">
+    <div class="admin-workspace admin-stores admin-store-detail">
         <a href="{{ route('admin.stores.index') }}" class="admin-back-link"><i class="bi bi-chevron-left admin-arrow" aria-hidden="true"></i>{{ __('admin_stores.back') }}</a>
-        <section class="admin-panel admin-store-hero">
+        <section class="admin-panel admin-store-hero admin-store-branded">
+            @if($cover)
+                <button type="button" class="admin-store-cover" data-store-image="{{ $cover }}" aria-label="{{ __('admin_stores.view_cover') }}">
+                    <img src="{{ $cover }}" alt="">
+                    <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+                </button>
+            @else
+                <div class="admin-store-cover admin-store-cover-empty" aria-hidden="true"></div>
+            @endif
+            <div class="admin-store-identity">
             <div class="admin-store-hero-title">
-                <x-admin-store-logo :store="$store" :large="true" />
+                @if($logo)
+                    <button type="button" class="admin-store-brand-logo" data-store-image="{{ $logo }}" aria-label="{{ __('admin_stores.view_logo') }}">
+                        <img src="{{ $logo }}" alt="">
+                    </button>
+                @else
+                    <span class="admin-store-brand-logo"><i class="bi bi-shop" aria-hidden="true"></i></span>
+                @endif
                 <div class="min-w-0">
                     <h2>{{ $store->name }}</h2>
                     <div class="admin-store-meta">
                         <x-admin-store-status :status="$store->status" />
                         <x-admin-store-visibility :store="$store" />
                         <span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ __($store->governorate ?? '') }}</span>
-                        <span><i class="bi bi-people" aria-hidden="true"></i> {{ number_format($store->followers_count) }} {{ __('admin_stores.followers') }}</span>
                     </div>
                 </div>
             </div>
             <div class="admin-store-hero-actions">
-                @if($showInsights)
-                    <a href="#store-insights" class="btn admin-store-secondary"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> {{ __('admin_stores.insights') }}</a>
-                @endif
                 @if($store->canSell())
-                    <a href="{{ route('stores.show', $store) }}" class="btn admin-store-secondary"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> {{ __('admin_stores.public_page') }}</a>
+                    <a href="{{ route('stores.show', $store) }}" target="_blank" rel="noopener" class="btn admin-store-secondary"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> {{ __('admin_stores.public_page') }}</a>
                 @endif
             </div>
+            </div>
         </section>
+        <dialog class="admin-store-image-dialog" aria-label="{{ __('admin_stores.image_preview') }}">
+            <button type="button" class="admin-store-image-close" aria-label="{{ __('admin_stores.close_preview') }}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            <img alt="{{ $store->name }}">
+        </dialog>
 
-        <div class="admin-store-detail-grid">
-            <section class="admin-panel admin-store-profile">
+        @if($showInsights)
+        <section id="store-insights" class="admin-panel admin-store-activity">
+            <div class="admin-section-head flex-wrap gap-2">
+                <h2>{{ __('admin_stores.insights') }}</h2>
+                <form action="{{ route('admin.stores.show', $store) }}#store-insights" method="GET" class="admin-range">
+                    <label for="store-range" class="visually-hidden">{{ __('admin_dashboard.date_range') }}</label>
+                    <select id="store-range" name="range" class="form-select form-select-sm" onchange="this.form.submit()">
+                        @foreach(\App\Services\StatsService::RANGES as $key => $label)
+                            <option value="{{ $key }}" @selected($range['key'] === $key)>{{ __('admin_dashboard.ranges.'.$key) }}</option>
+                        @endforeach
+                    </select>
+                    <noscript><button class="btn btn-sm admin-store-secondary">{{ __('admin_stores.apply') }}</button></noscript>
+                </form>
+            </div>
+            <div class="admin-store-summary">
+                <div><span>{{ __('admin_stores.subscription') }}</span><strong>{{ __('admin_stores.subscription_state.'.$sub) }}</strong><small>{{ $store->subscription_ends_at?->translatedFormat('j M Y') ?? '—' }}</small></div>
+                <div><span>{{ __('admin_stores.catalog_gifts') }}</span><strong>{{ number_format($store->products_count) }}</strong><a href="{{ route('admin.products.index', ['store' => $store->id]) }}">{{ __('admin_stores.view_gifts') }}</a></div>
+                <div><span>{{ __('admin_stores.open_orders') }}</span><strong>{{ number_format($openOrders) }}</strong><a href="{{ route('admin.orders.index', ['store' => $store->id]) }}">{{ __('admin_stores.view_orders') }}</a></div>
+                <div><span>{{ __('admin_stores.sales') }}</span><strong dir="ltr">{{ number_format((float) $kpis['Gift sales']['value'], 3) }} JOD</strong><small>{{ __('admin_dashboard.ranges.'.$range['key']) }}</small></div>
+                <div><span>{{ __('admin_stores.sold') }}</span><strong>{{ number_format((float) $kpis['Gifts sold']['value']) }}</strong><small>{{ __('admin_dashboard.ranges.'.$range['key']) }}</small></div>
+            </div>
+            @if($store->blocked_products_count > 0)
+                <a class="admin-store-attention" href="{{ route('admin.products.index', ['store' => $store->id, 'view' => 'blocked']) }}">{{ __('admin_stores.blocked_gifts', ['count' => $store->blocked_products_count]) }} <i class="bi bi-chevron-right admin-arrow" aria-hidden="true"></i></a>
+            @endif
+            <details class="admin-store-trend">
+                <summary>{{ __('admin_stores.paid_trend') }}</summary>
+                <x-admin-report :title="__('admin_stores.paid_trend')" :subtitle="__('admin_dashboard.activity_interval.'.$range['key'])"
+                    :labels="$insights['activity']['labels']" :datasets="[['label' => __('admin_stores.sold'), 'data' => $insights['activity']['values']]]"
+                    filename="store-paid-gifts" :label-heading="__('admin_dashboard.report.period')" :note="__('admin_dashboard.report.partial_period')" />
+            </details>
+        </section>
+        @endif
+
+        <div class="admin-panel admin-store-detail-grid">
+            <section class="admin-store-profile">
                 <h2>{{ __('admin_stores.application') }}</h2>
                 <dl class="admin-store-dl">
                     <div><dt>{{ __('admin_stores.owner') }}</dt><dd>{{ $store->owner?->full_name ?? '—' }}<small dir="ltr">{{ $store->owner?->email }}</small></dd></div>
@@ -39,16 +91,14 @@
                     <div><dt>{{ __('admin_stores.address') }}</dt><dd>{{ $store->address ?: '—' }}, {{ __($store->governorate ?? '') }}</dd></div>
                     <div><dt>{{ __('admin_stores.applied') }}</dt><dd>{{ $store->created_at?->translatedFormat('j M Y') ?? '—' }}</dd></div>
                     @if($store->approved_at)<div><dt>{{ __('admin_stores.first_approval') }}</dt><dd>{{ $store->approved_at->translatedFormat('j M Y') }}</dd></div>@endif
-                    <div><dt>{{ __('admin_stores.catalog_gifts') }}</dt><dd>{{ number_format($store->products_count) }}</dd></div>
-                    <div><dt>{{ __('admin_stores.subscription') }}</dt><dd><span class="admin-subscription-state admin-subscription-state--{{ $sub }}">{{ __('admin_stores.subscription_state.'.$sub) }}</span>@if($store->subscription_ends_at)<small>{{ $store->subscription_ends_at->translatedFormat('j M Y') }}</small>@endif</dd></div>
                 </dl>
                 @if($store->description)
                     <div class="admin-store-description"><h3>{{ __('admin_stores.description') }}</h3><p dir="auto">{{ $store->description }}</p></div>
                 @endif
             </section>
 
-            <section class="admin-panel admin-store-decision">
-                <h2>{{ __('admin_stores.decision') }}</h2>
+            <section class="admin-store-decision">
+                <h2>{{ __('admin_stores.'.($store->isApproved() ? 'management' : ($store->status === 'suspended' ? 'suspension' : 'decision'))) }}</h2>
                 <div class="admin-store-document">
                     <i class="bi bi-file-earmark-lock" aria-hidden="true"></i>
                     <div><strong>{{ __('admin_stores.document') }}</strong><small>{{ __('admin_stores.private_document') }}</small></div>
@@ -65,8 +115,9 @@
                 @if($needsReview)
                     <form method="POST" action="{{ route('admin.stores.approve', $store) }}" class="admin-decision-form">
                         @csrf @method('PATCH')
-                        <fieldset class="admin-review-checklist">
+                        <fieldset class="admin-review-checklist" data-review-checklist>
                             <legend>{{ __('admin_stores.review_checklist') }}</legend>
+                            <div class="admin-review-progress" hidden><progress max="3" value="0" aria-label="{{ __('admin_stores.review_checklist') }}"></progress><output aria-live="polite">0 / 3</output></div>
                             <p class="admin-section-note">{{ __('admin_stores.review_help') }}</p>
                             @foreach(['details', 'document', 'activity'] as $check)
                                 @php($blocked = ($check === 'details' && !$detailsComplete) || ($check === 'document' && !$documentAvailable))
@@ -80,7 +131,7 @@
                         @unless($documentAvailable && $detailsComplete)
                             <p class="admin-approval-block">{{ __('admin_stores.approve_blocked') }}</p>
                         @endunless
-                        <button type="submit" class="btn admin-store-primary w-100" @disabled(!$documentAvailable || !$detailsComplete)><i class="bi bi-patch-check" aria-hidden="true"></i> {{ __('admin_stores.'.($store->status === 'suspended' ? 'reinstate' : 'approve')) }}</button>
+                        <button type="submit" class="btn admin-store-primary admin-review-submit" @disabled(!$documentAvailable || !$detailsComplete)><i class="bi bi-patch-check" aria-hidden="true"></i> {{ __('admin_stores.'.($store->status === 'suspended' ? 'reinstate' : 'approve')) }}</button>
                     </form>
                 @elseif($store->status === 'suspended')
                     <form method="POST" action="{{ route('admin.stores.approve', $store) }}" class="admin-decision-form">
@@ -98,52 +149,7 @@
             </section>
         </div>
 
-        @if($showInsights)
-        <section id="store-insights" class="admin-section">
-            <div class="admin-section-head">
-                <div><h2>{{ __('admin_stores.insights') }}</h2><p class="admin-section-note">{{ __('admin_stores.insights_note') }}</p></div>
-                <form action="{{ route('admin.stores.show', $store) }}#store-insights" method="GET" class="admin-range">
-                    <label for="store-range" class="visually-hidden">{{ __('admin_dashboard.date_range') }}</label>
-                    <select id="store-range" name="range" class="form-select form-select-sm" onchange="this.form.submit()">
-                        @foreach(\App\Services\StatsService::RANGES as $key => $label)
-                            <option value="{{ $key }}" @selected($range['key'] === $key)>{{ __('admin_dashboard.ranges.'.$key) }}</option>
-                        @endforeach
-                    </select>
-                    <noscript><button class="btn btn-sm admin-store-secondary">{{ __('admin_stores.apply') }}</button></noscript>
-                </form>
-            </div>
-            <div class="admin-metric-grid">
-                @foreach([
-                    ['Gift sales', 'sales', 'cash-stack', true],
-                    ['Gifts sold', 'sold', 'gift', true],
-                    ['To prepare', 'prepare', 'clipboard-check', false],
-                    ['Live gifts', 'catalog_active', 'box-seam', false],
-                ] as [$key, $label, $icon, $period])
-                    <article class="admin-metric {{ $key === 'Gift sales' ? 'admin-metric-featured' : '' }}">
-                        <div class="admin-metric-heading"><span>{{ __('admin_stores.'.$label) }}</span><i class="admin-metric-icon bi bi-{{ $icon }}" aria-hidden="true"></i></div>
-                        <strong class="admin-metric-value" @if($key === 'Gift sales') dir="ltr" @endif>{{ number_format((float) $kpis[$key]['value'], $key === 'Gift sales' ? 3 : 0) }}@if($key === 'Gift sales') <small>JOD</small>@endif</strong>
-                        <span class="{{ $key === 'Gift sales' ? 'admin-comparison' : 'admin-section-note' }}">{{ $period ? __('admin_dashboard.ranges.'.$range['key']) : __('admin_dashboard.current_totals') }}</span>
-                    </article>
-                @endforeach
-            </div>
-            <div class="admin-chart-grid">
-                <x-admin-report :title="__('admin_stores.paid_trend')" :subtitle="__('admin_dashboard.activity_interval.'.$range['key'])"
-                    :labels="$insights['activity']['labels']" :datasets="[['label' => __('admin_stores.sold'), 'data' => $insights['activity']['values']]]"
-                    filename="store-paid-gifts" :label-heading="__('admin_dashboard.report.period')" :note="__('admin_dashboard.report.partial_period')" />
-                <section class="admin-panel admin-store-orders">
-                    <h3>{{ __('admin_stores.order_status') }}</h3>
-                    <p class="admin-section-note">{{ __('admin_stores.all_time') }}</p>
-                    @foreach($insights['statuses'] as $state => $count)
-                        <div class="admin-store-order-row"><span><i class="bi bi-{{ ['paid' => 'receipt', 'preparing' => 'box-seam', 'ready' => 'check2-square', 'out_for_delivery' => 'truck', 'delivered' => 'check-circle'][$state] }}" aria-hidden="true"></i> {{ __('admin_stores.order_state.'.$state) }}</span><strong>{{ number_format($count) }}</strong></div>
-                    @endforeach
-                </section>
-            </div>
-        </section>
-
-        @else
-            <div class="admin-panel admin-store-waiting"><i class="bi bi-graph-up" aria-hidden="true"></i><div><strong>{{ __('admin_stores.insights_waiting') }}</strong><p class="admin-section-note">{{ __('admin_stores.insights_waiting_help') }}</p></div></div>
-        @endif
-
+        @if($store->sustainabilityClaims->isNotEmpty())
         <section class="admin-panel admin-store-sustainability">
             <div class="admin-section-head"><h2>{{ __('Sustainability badges') }}</h2><span class="admin-section-note">{{ $store->sustainabilityClaims->count() }}</span></div>
             <p class="admin-section-note mt-2 mb-3">{{ __('Approve only claims supported by the submitted information. Approval is a platform review, not an independent certification.') }}</p>
@@ -168,5 +174,8 @@
                 <p class="text-secondary mb-0">{{ __('No sustainability requests yet.') }}</p>
             @endforelse
         </section>
+        @endif
     </div>
+    <script src="{{ asset('js/admin-store-review.js') }}" defer></script>
+    <script src="{{ asset('js/admin-store-images.js') }}" defer></script>
 </x-layouts.dashboard>

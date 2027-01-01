@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'details_title' => 'تفاصيل المتجر',
+    'view_cover' => 'عرض صورة الغلاف',
+    'view_logo' => 'عرض شعار المتجر',
+    'image_preview' => 'معاينة صورة المتجر',
+    'close_preview' => 'إغلاق المعاينة',
+
+    'open_orders' => 'الطلبات المفتوحة', 'blocked_gifts' => 'الهدايا المحظورة: :count',
+    'view_gifts' => 'عرض الهدايا', 'view_orders' => 'عرض الطلبات',
+    'management' => 'إدارة المتجر', 'suspension' => 'تفاصيل التعليق',
+    'visibility_short' => ['visible' => 'ظاهر', 'hidden' => 'مخفي'],
     'title' => 'المتاجر', 'intro' => 'مراجعة طلبات الانضمام وإدارة متاجر المنصة.',
     'status_filters' => 'تصفية حسب حالة المتجر', 'directory' => 'دليل المتاجر',
     'results' => ':count متجر',
